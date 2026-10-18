@@ -1,0 +1,21 @@
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+if (!tab) { console.log("找不到预览页"); process.exit(1); }
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const evp = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); return r.result.result.value; };
+await send("Page.enable"); await send("Runtime.enable");
+await send("Page.reload", { ignoreCache: true });
+await new Promise(r => setTimeout(r, 10000));
+const q = (e) => "(function(){try{var w=document.getElementById(\"frame\").contentWindow;return " + e + ";}catch(x){return \"跨源\";}})()";
+console.log("名字: " + await evp(q("w.document.getElementById(\"usr-val-1\").textContent")));
+console.log("steamID: " + await evp(q("w.document.getElementById(\"usr-val-2\").textContent")));
+console.log("头像加载: " + await evp(q("w.document.getElementById(\"ulx-avatar\").classList.contains(\"has-img\")")));
+console.log("头像圆形: " + await evp(q("getComputedStyle(w.document.getElementById(\"ulx-avatar\")).overflow")));
+console.log("服务器: " + await evp(q("w.document.getElementById(\"btm-srv-val\").textContent")));
+console.log("地图: " + await evp(q("w.document.getElementById(\"btm-map-val\").textContent")));
+console.log("ping: " + await evp(q("w.document.getElementById(\"ulx-btm-ping\").textContent")));
+ws.close();

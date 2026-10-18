@@ -1,0 +1,321 @@
+/* ============================================================
+ * vars.css — 结构性样式
+ *
+ * 本文件仅包含布局规则和 var() 引用。
+ * 所有颜色/尺寸/圆角/动画/字体值均由 inject.js 写入 :root。
+ *
+ * 绝对不硬编码任何数值——全部走 CSS 变量。
+ * ============================================================ */
+
+/* ===== Reset ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: transparent;
+}
+
+/* ===== Layer 1 — 底层桌布 ===== */
+#ulx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  background: var(--color-canvas-bg);
+  border: 1px solid var(--color-canvas-border);
+  border-radius: var(--radius-canvas);
+  overflow: hidden;
+  clip: rect(0, 960px, 540px, 0);
+}
+
+/* ===== Layer 2 — UI 框架（统一样式） ===== */
+#ulx-topbar,
+#ulx-bottombar,
+#ulx-sidebar,
+#ulx-mainpanelhdr,
+#ulx-mainpanel,
+#ulx-userpanel {
+  position: absolute;
+}
+
+/* ===== 顶部信息栏 ===== */
+#ulx-topbar {
+  z-index: 10;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-topbar-border);
+  border-radius: var(--radius-topbar);
+  overflow: hidden;
+}
+
+#ulx-topbar-title {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 68px;
+  line-height: 28px;
+  text-align: center;
+  font-size: var(--font-size-topbar-title);
+  font-weight: var(--font-weight-topbar-title);
+  color: var(--color-title);
+}
+
+/* 窗口控制点（右上角三个 20×20 圆形按钮） */
+#ulx-ctrl-dots {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: flex;
+  gap: 5px;
+}
+.ctrl-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-ctrl-dot);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+/* 最小化 — 内部空心方框 (8×8) */
+.ctrl-min-inner {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px; height: 8px;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-ctrl-dot);
+}
+/* 最大化 — 内部空心圆 (10×10) */
+.ctrl-max-inner {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-ctrl-dot);
+}
+/* 关闭 — 内部 X (8×8对角线) + 白色填充 */
+.ctrl-close-x {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px; height: 8px;
+  background: var(--color-topbar-bg);
+}
+.ctrl-close-x::before,
+.ctrl-close-x::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 100%; height: 1px;
+  background: var(--color-ctrl-dot);
+}
+.ctrl-close-x::before { transform: rotate(45deg); }
+.ctrl-close-x::after  { transform: rotate(-45deg); }
+
+/* ===== 底部信息栏 ===== */
+#ulx-bottombar {
+  background: var(--color-bottombar-bg);
+  border: 1px solid var(--color-bottombar-border);
+  border-radius: var(--radius-bottombar);
+  font-size: var(--font-size-bottombar);
+  font-weight: var(--font-weight-bottombar);
+  line-height: 28px;
+  overflow: hidden;
+}
+
+/* 所有子元素绝对定位 + 垂直居中 */
+#ulx-bottombar > * {
+  position: absolute;
+  top: 0;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+/* ---- 状态灯 (左) ---- */
+#ulx-status-dot {
+  left: 12px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ---- 左区文字 — drawio rect + text-anchor=middle ---- */
+#btm-srv-lbl { left: 15px; width: 55px; text-align: center; }
+#btm-srv-val { left: 70px; width: 53px; text-align: center; }
+#btm-div-l1  { left: 121px; width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-ply-lbl { left: 123px; width: 47px; text-align: center; }
+#btm-ply-val { left: 170px; width: 19px; text-align: center; }
+#btm-div-l2  { left: 187px; width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-map-lbl { left: 189px; width: 45px; text-align: center; }
+#btm-map-val { left: 234px; width: 70px; text-align: center; }
+#btm-div-l3  { left: 302px; width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- 右区文字 ---- */
+#ulx-btm-date { left: 816px; width: 67px; text-align: center; }
+#btm-div-r1  { left: 814px; width: 4px; text-align: center; color: var(--color-text-muted); }
+#ulx-btm-ping { left: 888px; width: 47px; text-align: center; }
+#btm-div-r2  { left: 886px; width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- 状态灯 (右) — 6px 直径匹配左侧 ---- */
+#ulx-ping-dot {
+  left: 932px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ===== 界面主侧栏 ===== */
+#ulx-sidebar {
+  background: var(--color-sidebar-bg);
+  border: 1px solid var(--color-sidebar-border);
+  border-radius: var(--radius-sidebar);
+  overflow: hidden;  /* 动画裁剪边界 */
+}
+
+/* 搜索框 */
+#ulx-search {
+  position: absolute;
+  background: var(--color-search-bg);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-search);
+  font-weight: var(--font-weight-search);
+  color: var(--color-search-text);
+}
+
+#ulx-search input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-search-border);
+  border-radius: 3px;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  font-size: inherit;
+  font-family: inherit;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+#ulx-search input::placeholder {
+  color: var(--color-search-text);
+}
+
+/* 按钮列表容器 */
+#ulx-btn-list {
+  /* position/size 由 inject.js 写入 */
+}
+
+/* 侧栏按钮 */
+.sidebar-btn {
+  background: var(--color-btn-bg);
+  border: 1px solid var(--color-btn-border);
+  border-radius: 3.75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-btn-label);
+  font-weight: var(--font-weight-btn-label);
+  color: var(--color-btn-text);
+  cursor: pointer;
+}
+
+/* ===== 主面板信息栏 ===== */
+#ulx-mainpanelhdr {
+  background: var(--color-mainpanelhdr-bg);
+  border: 1px solid var(--color-mainpanelhdr-border);
+  border-radius: var(--radius-mainpanelhdr);
+}
+
+/* ===== 主面板 ===== */
+#ulx-mainpanel {
+  background: var(--color-mainpanel-bg);
+  border: 1px solid var(--color-mainpanel-border);
+  border-radius: var(--radius-mainpanel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#ulx-mainpanel-title {
+  font-size: var(--font-size-mainpanel-title);
+  font-weight: var(--font-weight-mainpanel-title);
+  color: var(--color-title);
+  opacity: 0;
+}
+
+#ulx-mainpanel-sub {
+  font-size: var(--font-size-mainpanel-sub);
+  font-weight: var(--font-weight-mainpanel-sub);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  opacity: 0;
+}
+
+/* ===== 用户面板 ===== */
+#ulx-userpanel {
+  background: var(--color-userpanel-bg);
+  border: 1px solid var(--color-userpanel-border);
+  border-radius: var(--radius-userpanel);
+}
+
+/* 口袋底板: 与底部栏组成"钱包"口袋, 位于用户面板之上、底部栏之下 */
+#ulx-pocket-floor {
+  position: absolute;
+  background: var(--color-canvas-bg);
+}
+
+#ulx-avatar {
+  position: absolute; left: 5px; top: 5px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-canvas-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--color-text);
+}
+
+/* 用户面板 — label / value 独立定位，value 统一 left 确保对齐 */
+#usr-lbl-1, #usr-val-1, #usr-lbl-2, #usr-val-2 {
+  position: absolute;
+  font-size: var(--font-size-userpanel);
+  font-weight: var(--font-weight-userpanel);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#usr-lbl-1 { left: 49px; top: 12px; }
+#usr-val-1 { left: 125px; top: 12px; }
+#usr-lbl-2 { left: 52px; top: 27px; }
+#usr-val-2 { left: 125px; top: 27px; }
+
+/* ===== 动画 ===== */
+/* Phase 1: 面板从 canvas 四边外滑入 (visibility+transform 控制) */
+#ulx-topbar      { transform: translateY(-35px); }
+#ulx-bottombar   { transform: translateY(35px); }
+#ulx-sidebar     { transform: translateX(-171px); }
+#ulx-mainpanel   { transform: translateX(785px); }
+/* Phase 2: visibility:hidden + 初始transform → JS在t2时刻设visible并动画 */
+#ulx-mainpanelhdr { visibility: hidden; transform: translateY(-35px); }
+#ulx-userpanel    { visibility: hidden; transform: translateY(55px); }
+#ulx-search       { transform: translateY(-25px); }
+.sidebar-btn      { transform: translateX(-157.5px); }

@@ -1,0 +1,9 @@
+file:///D:/%E7%A8%8B%E5%BA%8F/harness%E8%BF%9C%E7%A8%8B/ultra-ulx-4x-%E4%BD%93%E6%A3%80/design/_server.mjs:262
+  const c = statsCache[ck];
+                       ^
+
+ReferenceError: ck is not defined
+    at statsData (file:///D:/%E7%A8%8B%E5%BA%8F/harness%E8%BF%9C%E7%A8%8B/ultra-ulx-4x-%E4%BD%93%E6%A3%80/design/_server.mjs:262:24)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.18.0

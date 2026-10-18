@@ -1,0 +1,7 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+/* Load it on the server, where include reports more. */
+console.log("server: " + JSON.stringify(await step("local L = ULib.ulx_lang\nlocal old = L.data\nL.data = {}\nlocal before = 0\nlocal ok, err = pcall(include, \"ulx/language/ru.lua\")\nfor _ in pairs(L.data) do before = before + 1 end\nlocal probe = L.data[\"cmd_kick\"]\nL.data = old\nreturn { ok = ok, err = ok and \"none\" or tostring(err), entries = before, probe = tostring(probe) }")));
+/* Run the source directly so a compile error cannot be swallowed. */
+console.log("runstring: " + JSON.stringify(await step("local src = file.Read(\"ulx/language/ru.lua\", \"LUA\")\nif not src then return { err = \"no file\" } end\nlocal L = ULib.ulx_lang\nlocal old = L.data\nL.data = {}\nlocal before = 0\nlocal ok, err = pcall(RunString, src)\nfor _ in pairs(L.data) do before = before + 1 end\nL.data = old\nreturn { ok = ok, err = ok and \"none\" or tostring(err), entries = before, len = #src }")));
+/* What does the server think of the first 80000 characters only? */
+console.log("half: " + JSON.stringify(await step("local src = file.Read(\"ulx/language/ru.lua\", \"LUA\")\nlocal cut = src:sub(1, 79000)\nlocal nl = cut:match(\".*()\\n\")\ncut = cut:sub(1, nl or #cut)\npcall(RunString, cut)\nlocal c = 0 for _ in pairs(ULib.ulx_lang.data) do c = c + 1 end\nreturn { chars = #cut, entries = c }")));

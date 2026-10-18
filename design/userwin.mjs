@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/* 用户窗口的调试端口 */
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+if (!tab) { console.log("找不到预览页，现有 target:"); list.forEach(t => console.log("  " + t.type + "  " + t.url)); process.exit(1); }
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+const grab = async (n, x, y, w, h, k) => { const s = await send("Page.captureScreenshot", { format: "png", clip: { x, y, width: w, height: h, scale: k } }); fs.writeFileSync(path.join(DIR, "shots", n), Buffer.from(s.result.data, "base64")); };
+await send("Page.enable"); await send("Runtime.enable");
+await sleep(1000);
+const q = (expr) => "(function(){try{var w=document.getElementById(\"frame\").contentWindow;return " + expr + ";}catch(e){return \"跨源/取不到\";}})()";
+console.log("页面: " + await ev("location.href"));
+console.log("注入代码在不在: " + await ev("document.documentElement.innerHTML.indexOf(\"__player\") >= 0"));
+console.log("名字: " + await ev(q("w.document.getElementById(\"usr-val-1\").textContent")));
+console.log("steamID: " + await ev(q("w.document.getElementById(\"usr-val-2\").textContent")));
+console.log("头像加载: " + await ev(q("w.document.getElementById(\"ulx-avatar\").classList.contains(\"has-img\")")));
+console.log("服务器: " + await ev(q("w.document.getElementById(\"btm-srv-val\").textContent")));
+console.log("地图: " + await ev(q("w.document.getElementById(\"btm-map-val\").textContent")));
+console.log("ping: " + await ev(q("w.document.getElementById(\"ulx-btm-ping\").textContent")));
+const box = JSON.parse(await ev("JSON.stringify((function(){var f=document.getElementById(\"frame\");var r=f.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})())"));
+console.log("iframe: " + JSON.stringify(box));
+await grab("user-card.png", Math.round(box.x), Math.round(box.y) + 444, 172, 62, 4);
+ws.close();

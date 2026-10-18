@@ -1,0 +1,34 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
+const tab = list.find(x => x.type === "page");
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || "?").split("\n")[0]); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: "file:///" + path.join(DIR, "app/index.html").replace(/\\/g, "/") + "?_t=" + Date.now() });
+await sleep(3400);
+errs.length = 0;
+console.log("标题: " + await ev("document.title"));
+console.log("侧栏: " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".sidebar-btn-label\"),function(e){return e.textContent;}))"));
+console.log("底栏: " + await ev("JSON.stringify([document.getElementById(\"btm-srv-lbl\").textContent,document.getElementById(\"btm-ply-lbl\").textContent,document.getElementById(\"btm-map-lbl\").textContent])"));
+console.log("窗口说明: " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".ctrl-dot\"),function(d){return d.getAttribute(\"data-tip\");}))"));
+console.log("三色: " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".ctrl-dot\"),function(d){return getComputedStyle(d).backgroundColor;}))"));
+console.log("头像字号: " + await ev("getComputedStyle(document.getElementById(\"ulx-avatar\")).fontSize") + "  提示字号: " + await ev("getComputedStyle(document.querySelector(\".ctrl-tip\")).fontSize"));
+/* 切英文 */
+await ev("ULX_TEXT.setLang(\"en\")");
+await sleep(300);
+console.log("--- 切 en ---");
+console.log("标题: " + await ev("document.title") + "  侧栏: " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".sidebar-btn-label\"),function(e){return e.textContent;}))"));
+console.log("窗口说明: " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".ctrl-dot\"),function(d){return d.getAttribute(\"data-tip\");}))"));
+await ev("ULX_TEXT.setLang(\"zh\")");
+console.log("ERRORS: " + JSON.stringify(errs));
+ws.close();

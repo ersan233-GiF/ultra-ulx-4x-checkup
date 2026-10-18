@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="linear">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra ULX</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Title bar: brand, breadcrumb and window controls -->
+  <header id="titlebar">
+    <div class="brand">
+      <span class="brand-mark">U</span>
+      <span class="brand-name">Ultra ULX</span>
+    </div>
+    <nav class="crumbs" id="crumbs">
+      <span class="sep">/</span>
+      <span class="cur">控制台</span>
+    </nav>
+    <div class="titlebar-spacer"></div>
+    <div class="theme-switch" id="themeSwitch" title="主题"></div>
+    <button class="win-ctrl" data-win="min" aria-label="最小化"></button>
+    <button class="win-ctrl" data-win="max" aria-label="最大化"></button>
+    <button class="win-ctrl danger" data-win="close" aria-label="关闭"></button>
+  </header>
+
+  <!-- Sidebar: search, navigation and the user card -->
+  <aside id="sidebar">
+    <div class="search-wrap">
+      <input id="search" type="text" placeholder="搜索" autocomplete="off">
+    </div>
+    <nav id="nav" role="navigation" aria-label="模块导航"></nav>
+
+    <div id="userbar">
+      <button id="user-card" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
+        <span class="avatar">?</span>
+        <span class="user-meta">
+          <span class="user-name">未连接</span>
+          <span class="user-sub">STEAM_0:0:00000</span>
+        </span>
+      </button>
+      <div id="user-menu" role="menu" aria-hidden="true">
+        <div class="menu-item" role="menuitem" tabindex="-1" data-action="settings"></div>
+        <div class="menu-item" role="menuitem" tabindex="-1" data-action="profile"></div>
+        <div class="menu-sep"></div>
+        <div class="menu-item" role="menuitem" tabindex="-1" data-action="disconnect"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main region -->
+  <main id="main">
+    <div id="content-head">
+      <h1 id="content-title">控制台</h1>
+      <div class="head-tools" id="headTools"></div>
+    </div>
+    <div id="content"></div>
+  </main>
+
+  <!-- Status bar -->
+  <footer id="statusbar">
+    <span class="sb"><span class="dot"></span><b id="sb-server">未连接</b></span>
+    <span class="sb">在线 <b id="sb-players" class="tnum">0</b>/<b id="sb-max" class="tnum">0</b></span>
+    <span class="sb">地图 <b id="sb-map">—</b></span>
+    <span class="spacer"></span>
+    <span class="sb"><b id="sb-clock" class="tnum">--:--</b></span>
+    <span class="sb">Ping <b id="sb-ping" class="tnum">—</b></span>
+  </footer>
+
+</div>
+
+<script src="js/tokens.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

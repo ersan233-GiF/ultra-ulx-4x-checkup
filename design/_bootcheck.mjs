@@ -1,0 +1,5 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+/* Server realm. */
+console.log("SERVER: " + JSON.stringify(await step("local mods = 0\nfor _, t in ipairs({ \"sv\", \"sh\", \"cl\" }) do\n  for _, f in ipairs(file.Find(\"ulx/modules/\" .. t .. \"/*.lua\", \"LUA\")) do mods = mods + 1 end\nend\nreturn {\n  loadCore = type(ulx.loadCore),\n  loadModules = type(ulx.loadModules),\n  coreEntries = #ulx.CORE,\n  moduleFiles = mods,\n  version = tostring(ulx.VERSION),\n  versionCvar = tostring(GetConVar(\"ulx_version\") and GetConVar(\"ulx_version\"):GetString()),\n  playable = #player.GetAll(),\n}")));
+/* The features that the boot loads, spot checked. */
+console.log("FEATURES: " + JSON.stringify(await step("return {\n  bhop = type(ulx.bhop), crouchjump = type(ulx.crouchjump),\n  stats = type(ulx.stats), statsApi = type(ulx.stats and ulx.stats.api),\n  votemap = type(ulx.votemap), warn = type(ulx.warn),\n  setGagged = type(ulx.setGagged), ban = type(ULib.ban),\n  ulxCommand = type(ulx.command), T = type(ULib.ulx_lang.T),\n}")));

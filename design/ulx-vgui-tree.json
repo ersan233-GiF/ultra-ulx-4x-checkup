@@ -1,0 +1,54 @@
+{
+ "k": [
+  {
+   "k": [
+    "<max-depth>",
+    "<max-depth>",
+    "<max-depth>",
+    "<max-depth>",
+    "<max-depth>",
+    "<max-depth>",
+    "<max-depth>"
+   ],
+   "x": 0,
+   "n": "DPropertySheet",
+   "w": 600,
+   "y": 0,
+   "h": 400,
+   "c": "Panel",
+   "vis": 1
+  },
+  {
+   "k": [
+    "<max-depth>"
+   ],
+   "x": 420,
+   "n": "DProgress",
+   "w": 180,
+   "y": 0,
+   "h": 20,
+   "c": "Panel",
+   "vis": 0
+  },
+  {
+   "k": [
+    "<max-depth>",
+    "<max-depth>"
+   ],
+   "x": 10,
+   "n": "DPanel",
+   "w": 580,
+   "y": 399,
+   "h": 20,
+   "c": "Panel",
+   "vis": 1
+  }
+ ],
+ "x": 10,
+ "n": "xlib_Panel",
+ "w": 600,
+ "y": 10,
+ "h": 420,
+ "c": "LuaEditablePanel",
+ "vis": 1
+}

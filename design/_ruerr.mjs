@@ -1,0 +1,4 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+console.log("runstring returns: " + JSON.stringify(await step("local src = file.Read(\"ulx/language/ru.lua\", \"LUA\")\nlocal a, b = RunString(src, \"ru.lua\")\nreturn { first = tostring(a), second = tostring(b) }")));
+/* Narrow it down by line. */
+console.log("by line: " + JSON.stringify(await step("local src = file.Read(\"ulx/language/ru.lua\", \"LUA\")\nlocal lines = {}\nfor l in (src .. \"\\n\"):gmatch(\"([^\\n]*)\\n\") do lines[#lines+1] = l end\nlocal out = {}\nfor _, n in ipairs({ 1520, 1540, 1550, 1555, 1560 }) do\n  local cut = table.concat(lines, \"\\n\", 1, math.min(n, #lines))\n  local a, b = RunString(cut, \"cut\")\n  out[#out+1] = n .. \":\" .. tostring(a)\nend\nreturn { result = table.concat(out, \"  \"), total = #lines }")));

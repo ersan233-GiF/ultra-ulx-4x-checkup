@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Ultra ULX design preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: #0b0f14; color: #d8e2ef; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+           background: #141a22; border-bottom: 1px solid #232b36; flex-shrink: 0; flex-wrap: wrap; }
+  .brand { font-weight: 600; font-size: 13px; }
+  .brand small { font-weight: 400; opacity: .4; margin-left: 8px; font-size: 11px; }
+  .group { display: flex; gap: 5px; align-items: center; }
+  .group > span { font-size: 11px; opacity: .4; margin-right: 2px; }
+  button { font: inherit; font-size: 11.5px; padding: 4px 10px; cursor: pointer;
+           background: #1d242e; color: #b9c6d6; border: 1px solid #2a3340; border-radius: 5px; }
+  button:hover { background: #232c38; }
+  button.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
+  button.v2.on { background: #5e6ad2; border-color: #5e6ad2; }
+  .sep { width: 1px; height: 20px; background: #232b36; }
+  #readout { margin-left: auto; font-size: 11.5px; opacity: .65; font-variant-numeric: tabular-nums; }
+  #readout b { color: #6fb1ff; }
+  #stage { flex: 1; position: relative; overflow: hidden; display: flex;
+           align-items: center; justify-content: center; background: #06090d; }
+  #wrap { transform-origin: center center; position: relative; }
+  #wrap::after { content: ''; position: absolute; inset: -1px; pointer-events: none; box-shadow: 0 0 0 1px #232b36; }
+  iframe { display: block; border: 0; background: #fff; }
+  #hint { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+          font-size: 11px; opacity: .3; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Ultra ULX<small id="verNote"></small></div>
+  <div class="sep"></div>
+  <div class="group" id="vers"><span>版本</span></div>
+  <div class="sep"></div>
+  <div class="group" id="themes"><span>主题</span></div>
+  <div class="sep"></div>
+  <div class="group" id="roles"><span>身份</span></div>
+  <div class="sep"></div>
+  <div class="group" id="sizes"><span>尺寸</span></div>
+  <div class="sep"></div>
+  <div class="group"><span>缩放</span><button id="fit1">适应</button><button id="fit2">1:1</button></div>
+  <div class="sep"></div>
+  <div class="group"><button id="replay" title="重新加载 iframe，从头播放开机动画">重播动画</button></div>
+  <div id="readout"></div>
+</header>
+<div id="stage"><div id="wrap"><iframe id="frame"></iframe></div></div>
+<div id="hint"></div>
+
+<script>
+/* Two versions: the original fixed 960x540 wireframe, and v2 built from scratch. */
+var VERSIONS = [
+  { id: 'v2', label: '新版 v2', src: 'v2/index.html',
+    note: 'redesigned, token driven, three themes', hasTheme: true, sizes: [[1440,810],[1920,1080],[960,540],[2560,1440]] },
+  { id: 'v1', label: '原稿', src: 'app/index.html',
+    note: 'your drawio draft, fixed 960x540 canvas', hasTheme: false, sizes: [[960,540]] }
+];
+var THEMES = [ { id: 'linear', label: 'Linear 深色' }, { id: 'apple', label: 'Apple 白' }, { id: 'claude', label: 'Claude 奶油' } ];
+var ROLES = [ { id: 'superadmin', label: '超管' }, { id: 'admin', label: '管理员' }, { id: 'user', label: '玩家' } ];
+
+var ver = 'v1', theme = 'linear', role = 'superadmin', size = [960, 540];
+
+var frame = document.getElementById('frame');
+var wrap = document.getElementById('wrap');
+var stage = document.getElementById('stage');
+var readout = document.getElementById('readout');
+var hint = document.getElementById('hint');
+var verNote = document.getElementById('verNote');
+
+function mkGroup(boxId, items, getCur, onPick) {
+  var box = document.getElementById(boxId);
+  items.forEach(function (it) {
+    var b = document.createElement('button');
+    b.textContent = it.label;
+    b.setAttribute('data-k', it.id);
+    if (it.id === 'v2') b.className = 'v2';
+    b.onclick = function () { onPick(it.id); sync(); };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+var vbox = mkGroup('vers', VERSIONS, function () { return ver; }, function (k) {
+  ver = k;
+  var v = VERSIONS.filter(function (x) { return x.id === k; })[0];
+  size = v.sizes[0].slice();
+  buildSizes();
+});
+var tbox = mkGroup('themes', THEMES, function () { return theme; }, function (k) { theme = k; });
+var rbox = mkGroup('roles', ROLES, function () { return role; }, function (k) { role = k; });
+var sbox = document.getElementById('sizes');
+
+function buildSizes() {
+  sbox.innerHTML = '<span>尺寸</span>';
+  var v = VERSIONS.filter(function (x) { return x.id === ver; })[0];
+  v.sizes.forEach(function (s) {
+    var b = document.createElement('button');
+    b.textContent = s[0] + '×' + s[1];
+    b.setAttribute('data-sz', s.join('x'));
+    b.onclick = function () { size = s.slice(); sync(); };
+    sbox.appendChild(b);
+  });
+}
+
+var stamp = Date.now();   /* updated in reloadFrame() only */
+
+function buildUrl() {
+  var v = VERSIONS.filter(function (x) { return x.id === ver; })[0];
+  var q = ['_t=' + stamp];
+  if (role) q.push('role=' + role);
+  if (v.hasTheme) q.push('theme=' + theme);
+  return v.src + '?' + q.join('&');
+}
+
+/* ============================================================
+ * Two functions with separate jobs; do not merge them.
+ *
+ *   layout() computes scale and readings and never touches frame.src
+ *   sync() runs only when the user changes a setting: swap the frame and lay out
+ *
+ * resize used to be bound to sync, whose URL carried a fresh timestamp every time, so
+ * any resize reloaded the whole iframe.
+ * Switching windows, pressing a key, a screenshot tool and a DPI change all fire resize,
+ * which wiped the page while the user was working. The timestamp now updates once. */
+function layout() {
+  var v = VERSIONS.filter(function (x) { return x.id === ver; })[0];
+  frame.style.width = size[0] + 'px';
+  frame.style.height = size[1] + 'px';
+  var pad = 22;
+  var k = FIT ? Math.min((stage.clientWidth - pad * 2) / size[0], (stage.clientHeight - pad * 2) / size[1]) : 1;
+  k = Math.min(k, 1);
+  /* zoom rather than transform scale:
+        scale resamples the rendered result, so at a fractional factor borders and text blur,
+        while zoom lays out at the target size and stays sharp at any factor. */
+  wrap.style.transform = '';
+  wrap.style.zoom = k.toFixed(3);
+  wrap.style.width = size[0] + 'px';
+  wrap.style.height = size[1] + 'px';
+  verNote.textContent = v.note;
+  hint.textContent = v.id === 'v2'
+    ? 'click nav to select, hold 0.32s to reorder, click the user card to expand'
+    : '你的原稿，未改动';
+  readout.innerHTML = '画布 <b>' + size[0] + '×' + size[1] + '</b> | 显示 <b>' + (k * 100).toFixed(0) + '%</b>';
+}
+
+/** Reload the iframe, only on a deliberate setting change or a replay click. */
+function reloadFrame() {
+  stamp = Date.now();          /* the only place it moves: a new URL needs a new stamp */
+  var u = buildUrl();
+  frame.setAttribute('data-src', u);
+  frame.src = u;
+}
+
+function sync() {
+  var v = VERSIONS.filter(function (x) { return x.id === ver; })[0];
+
+  vbox.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === ver); });
+  tbox.querySelectorAll('button').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-k') === theme);
+    b.disabled = !v.hasTheme; b.style.opacity = v.hasTheme ? 1 : .3;
+  });
+  rbox.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === role); });
+  sbox.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sz') === size.join('x')); });
+
+  reloadFrame();
+  layout();
+}
+
+var FIT = true;
+document.getElementById('fit1').onclick = function () { FIT = true; layout(); };
+document.getElementById('fit2').onclick = function () { FIT = false; layout(); };
+document.getElementById('replay').onclick = function () { reloadFrame(); };
+
+/* resize, window switch and screenshots recompute the scale and never reload the frame */
+window.addEventListener('resize', layout);
+buildSizes();
+sync();
+
+  /* ============================================================
+   * Auto refresh reloads the iframe only when source content actually changed.
+   *
+   * Not a timed reload and not a resize reload; both drew complaints.
+   * It polls the server fingerprint, a hash of mtime and size over js, css and html, and
+   * calls reloadFrame() only when that moves, reloading the frame and not the console.
+   *
+   * The page must be opened from http://127.0.0.1:18877/preview.html; over file:// the
+   * same origin policy blocks the fetch and it is skipped silently.
+   * ============================================================ */
+  (function () {
+    var last = null;
+    var selfStamp = null;
+    function check() {
+      fetch("/__stamp", { cache: "no-store" })
+        .then(function (r) { return r.text(); })
+        .then(function (s) {
+          if (last === null) { last = s; return; }
+          if (s === last) return;
+          last = s;
+          /* The fingerprint covers every file and cannot say which changed, so compare the mtime
+                of preview.html itself: if the console changed, reload the whole page or new code
+                would never take effect; if only app/ changed, reload the frame alone. */
+          fetch("/preview.html", { method: "HEAD", cache: "no-store" })
+            .then(function (r) { return r.headers.get("last-modified") || ""; })
+            .then(function (lm) {
+              if (selfStamp && lm !== selfStamp) { location.reload(); return; }
+              if (!selfStamp) { selfStamp = lm; }
+              reloadFrame();
+            })
+            .catch(function () { reloadFrame(); });
+        })
+        .catch(function () { /* unreachable over file://, ignore */ });
+    }
+    setInterval(check, 1500);
+    check();
+  })();
+  /* ============================================================
+   * Live data injection: push real game data into the front end inside the iframe.
+   *
+   *   1. poll /__player, where the server asks the bridge
+   *   2. call ULX_DATA.setPlayer, setServer and setPing inside the frame
+   *   3. take the avatar from /__avatar, where the game renders an AvatarImage
+   *
+   * The iframe must be same origin to reach contentWindow, so the preview page loads
+   * from the server and the src entries must be relative rather than file:// URLs.
+  
+   *
+   * This deliberately lives outside app/: it is a development injector, and in game the
+   * data is pushed by Lua directly.
+   * ============================================================ */
+  (function () {
+    var lastAvatar = null;
+    function push() {
+      var w;
+      try { w = frame.contentWindow; } catch (e) { return; }
+      if (!w || !w.ULX_DATA) return;                       /* not loaded yet */
+      fetch("/__player", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || d.err || !d.name) return;
+          w.ULX_DATA.setPlayer({
+            name: d.name, steamid: d.steamid, steamid64: d.steamid64,
+            /* The avatar cache key carries steamid64, so a different account refetches */
+            avatar: "/__avatar?v=" + encodeURIComponent(d.steamid64 || "")
+          });
+          w.ULX_DATA.setServer({ name: d.serverName, players: d.players, map: d.map });
+          w.ULX_DATA.setPing(d.ping);
+          var now = new Date();
+          w.ULX_DATA.setClock(now.getFullYear() + "-" +
+            ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2));
+        })
+        .catch(function () {});
+    }
+    setInterval(push, 3000);
+    push();
+  })();
+
+</script>
+</body>
+</html>

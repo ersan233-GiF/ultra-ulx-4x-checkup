@@ -1,0 +1,1028 @@
+<html lang="zh-CN" class="" style="--search-hint: #818181; --search-value: #111111; --search-radius: 6px; --search-dur: 0.15s; --user-menu-dur: 0.22s; --user-avatar-gap: 7px; --user-name-size: 10px; --user-id-size: 10px; --user-line-gap: 2px; --color-canvas-bg: #dae8fc; --color-canvas-border: #6c8ebf; --color-topbar-bg: #ffffff; --color-topbar-border: #000000; --color-bottombar-bg: #ffffff; --color-bottombar-border: #000000; --color-sidebar-bg: #ffffff; --color-sidebar-border: #000000; --color-mainpanel-bg: #ffffff; --color-mainpanel-border: #000000; --color-mainpanelhdr-bg: #ffffff; --color-mainpanelhdr-border: #000000; --color-userpanel-bg: #ffffff; --color-userpanel-border: #000000; --color-btn-bg: #ffffff; --color-btn-border: #000000; --color-btn-text: #000000; --color-search-bg: #ffffff; --color-search-border: #000000; --color-search-text: #818181; --color-title: #000000; --color-text: #000000; --color-text-muted: #818181; --color-status-dot: #00ff00; --color-ctrl-glyph: #ffffff; --color-tip-ring: rgba(0, 0, 0, .28); --color-ping-good: #2da44e; --color-ping-mid: #bf8700; --color-ping-bad: #cf222e; --color-ctrl-back: #2da44e; --color-ctrl-home: #bf8700; --color-ctrl-close: #cf222e; --color-card-hover-bg: #f2f6fd; --color-card-open-bg: #eef4fc; --color-tip-bg: #ffffff; --color-tip-text: #000000; --color-tip-border: rgba(0, 0, 0, .16); --color-focus-ring: rgba(108, 142, 191, .5); --color-ui-tint-strong: rgba(108, 142, 191, .22); --color-page-line: rgba(0, 0, 0, .08); --color-page-line-soft: rgba(0, 0, 0, .05); --color-nav-active-bg: #dae8fc; --color-nav-active-fg: #000000; --color-page-card-bg: #ffffff; --font-size-page-xs: 9px; --font-size-page-sm: 10px; --font-size-page-base: 11px; --font-size-page-num: 22px; --font-weight-page-num: 700; --font-size-page-cardnum: 15px; --font-weight-page-cardnum: 700; --font-size-page-sec: 9px; --font-weight-page-sec: 600; --font-size-page-nav: 11px; --radius-page-card: 6px; --radius-page-nav: 4px; --page-dur-fast: 0.12s; --space-page-pad: 10px; --page-body-top: 34px; --space-gap2: 2px; --space-gap4: 4px; --space-gap6: 6px; --space-gap8: 8px; --space-gap10: 10px; --space-gap16: 16px; --space-nav-item-y: 6px; --space-nav-item-x: 10px; --font-size-avatar-glyph: 14px; --font-size-tip: 11px; --font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif; --font-size-topbar-title: 12px; --font-weight-topbar-title: 400; --font-size-mainpanel-title: 18px; --font-weight-mainpanel-title: 700; --font-size-mainpanel-sub: 8px; --font-weight-mainpanel-sub: 400; --font-size-bottombar: 8px; --font-weight-bottombar: 400; --font-size-userpanel: 10px; --font-weight-userpanel: 400; --font-size-search: 11px; --font-weight-search: 400; --font-size-btn-label: 12px; --font-weight-btn-label: 400; --radius-canvas: 5.4px; --radius-topbar: 4.5px; --radius-sidebar: 4.95px; --radius-mainpanelhdr: 4.5px; --radius-mainpanel: 4.25px; --radius-userpanel: 4.5px; --radius-bottombar: 5.1px; --anim-easing: cubic-bezier(0.22, 1, 0.36, 1); --anim-duration: 0.3s; --spacing-margin: 5px; --user-expand-h: 52px;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ultra Ulx</title>
+  <!-- The startup animation initial state. This must run synchronously in head:
+       At the end of body or on DOMContentLoaded it runs after the first frame, so the
+       panels flash at their final position first. When the script never runs the class is not added and the UI starts in its visible end state. -->
+  
+  
+<style>
+/* ============================================================
+ * vars.css -- structural styles.
+ *
+ * This file holds layout rules and var() references only.
+ * Every colour, size, radius, duration and font value is written into :root by inject.js.
+ *
+ * No literal value belongs here; everything goes through a CSS variable.
+ * ============================================================ */
+
+/* ===== Reset ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: transparent;
+}
+
+/* ===== Layer 1: the desktop behind everything ===== */
+#ulx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  background: var(--color-canvas-bg);
+  border: 1px solid var(--color-canvas-border);
+  border-radius: var(--radius-canvas);
+  overflow: hidden;
+  clip: rect(0, 960px, 540px, 0);
+}
+
+/* ===== Layer 2: the UI frame ===== */
+#ulx-topbar,
+#ulx-bottombar,
+#ulx-sidebar,
+#ulx-mainpanelhdr,
+#ulx-mainpanel,
+#ulx-userpanel {
+  position: absolute;
+}
+
+/* ===== Top bar ===== */
+#ulx-topbar {
+  z-index: 10;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-topbar-border);
+  border-radius: var(--radius-topbar);
+  overflow: hidden;
+}
+
+#ulx-topbar-title {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 68px;
+  line-height: 28px;
+  text-align: center;
+  font-size: var(--font-size-topbar-title);
+  font-weight: var(--font-weight-topbar-title);
+  color: var(--color-title);
+}
+
+/* Window controls: three 20x20 round buttons at the top right */
+#ulx-ctrl-dots {
+  /* absolute already establishes a containing block for the tooltip, so a second
+     position: relative here would be dead and overwritten on the next line. */
+  position: absolute;
+  right: 5px;
+  top: 4px;   /* The content box runs 7 to 35, so a 20px dot at 4 leaves 4 above and below */
+  display: flex;
+  gap: 5px;
+}
+/* ============================================================
+ * Window control buttons. The circle is solid filled and the glyph inside is a single
+ * colour that follows the theme, black or white.
+ *
+ *   left green go back, middle amber home, right red close
+ *
+ * The glyph uses --color-ctrl-glyph, pure white on the light theme because that is
+ * enough contrast on a saturated fill. A dark theme changes that one value.
+ * ============================================================ */
+.ctrl-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;                    /* No border: the fill already carries the colour */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter .15s ease, transform .1s ease;
+}
+/* The fill colour appears once, here */
+.ctrl-back  { background: var(--color-ctrl-back, #2da44e); }
+.ctrl-home  { background: var(--color-ctrl-home, #bf8700); }
+.ctrl-close { background: var(--color-ctrl-close, #cf222e); }
+/* Darken on hover, never lighten. The fill is saturated and the glyph is white, so
+   lightening drops that contrast to about 2.2:1 while darkening raises it above 3.5:1. */
+.ctrl-dot:hover  { filter: brightness(.92); }
+.ctrl-dot:active { transform: scale(.94); }
+/* Focus ring: not the default outline, which breaks the circle at high zoom */
+.ctrl-dot:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5)); }
+
+/* The glyph: one colour for all three buttons */
+.ctrl-dot .ctrl-ico { display: flex; align-items: center; justify-content: center; color: var(--color-ctrl-glyph, #ffffff); }
+/* ===== Bottom bar =====
+ *
+ * Each cell is absolutely positioned, fixed width and centred. Real values such as a
+ * server or map name run far longer than a label, and without ellipsis they overlap
+ * the next cell: a long server name covered the player count label.
+ * ============================================================ */
+#ulx-bottombar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ulx-bottombar {
+  background: var(--color-bottombar-bg);
+  border: 1px solid var(--color-bottombar-border);
+  border-radius: var(--radius-bottombar);
+  font-size: var(--font-size-bottombar);
+  font-weight: var(--font-weight-bottombar);
+  line-height: 28px;
+  overflow: hidden;
+}
+
+/* Every child is absolutely positioned and vertically centred */
+#ulx-bottombar > * {
+  position: absolute;
+  top: 0;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+/* ---- Status dot, left ---- */
+#ulx-status-dot {
+  left: 12px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ---- Left group text, from the drawio rect ---- */
+#btm-srv-lbl { left: 15px; width: 55px; text-align: center; }
+#btm-srv-val { left: 70px; width: 53px; text-align: center; }
+/* Divider position comes from the midpoint of the two neighbouring text rectangles,
+   not from the cell edges, which would leave one side tight and the other empty. */
+#btm-div-l1  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-ply-lbl { left: 123px; width: 47px; text-align: center; }
+#btm-ply-val { left: 170px; width: 19px; text-align: center; }
+#btm-div-l2  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-map-lbl { left: 189px; width: 45px; text-align: center; }
+#btm-map-val { left: 234px; width: 70px; text-align: center; }
+#btm-div-l3  { width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- Right group text ---- */
+#ulx-btm-date { left: 816px; width: 67px; text-align: center; }
+#btm-div-r1  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#ulx-btm-ping { left: 888px; width: 47px; text-align: center; }
+#btm-div-r2  { width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- Status dot, right, matching the 6px on the left ---- */
+#ulx-ping-dot {
+  left: 932px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ===== Sidebar ===== */
+#ulx-sidebar {
+  background: var(--color-sidebar-bg);
+  border: 1px solid var(--color-sidebar-border);
+  border-radius: var(--radius-sidebar);
+  overflow: hidden;  /* The clipping box the animation relies on */
+}
+
+/* ============================================================
+ * Search box: capsule shaped, with a centred empty state.
+ *
+ * Empty: the magnifier and the word search sit centred as one group in a light grey.
+ * Filled: the group fades out, the icon moves left and the text becomes left aligned,
+ * so typing does not shift the text sideways and no icon ever disappears abruptly.
+ *
+ * The radius comes from --search-radius; 999 means a capsule.
+ * State feedback stays on an outer box-shadow and the border stays 1px.
+ * ============================================================ */
+#ulx-search {
+  position: absolute;
+  background: var(--color-search-bg);
+  border-radius: var(--search-radius, 6px);
+  display: block;
+  font-size: var(--font-size-search);
+  font-weight: var(--font-weight-search);
+  color: var(--color-search-text);
+  transition: box-shadow var(--search-dur, .15s) ease;
+}
+
+/* ---- Centred empty state group ---- */
+.ulx-search-hint {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--search-hint, #b0b0b0);
+  pointer-events: none;
+  transition: opacity .14s ease, color .14s ease;
+}
+.ulx-search-hint .uh-ico { display: flex; align-items: center; }
+.ulx-search-hint svg { display: block; }
+/* The original search box had no state feedback, so there is no hover colour here */
+#ulx-search.has-value .ulx-search-hint { opacity: 0; }
+
+/* ---- Left icon, shown only when there is content ---- */
+.ulx-search-ico {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -6px;
+  width: 12px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--search-hint, #b0b0b0);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .14s ease, color .14s ease;
+}
+.ulx-search-ico svg { display: block; }
+#ulx-search.has-value .ulx-search-ico { opacity: 1; }
+
+#ulx-search input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-search-border);
+  border-radius: var(--search-radius, 6px);
+  outline: none;
+  background: transparent;
+  text-align: left;
+  padding: 0 10px;
+  font-size: inherit;
+  font-family: inherit;
+  color: var(--search-value, #111111);
+  caret-color: var(--search-value, #111111);
+  box-sizing: border-box;
+  transition: padding-left .14s ease;
+}
+#ulx-search.has-value input { padding-left: 22px; }   /* Make room for the icon */
+#ulx-search input::placeholder { color: transparent; }  /* A custom group replaces the native placeholder */
+
+/* The original had neither state feedback nor a clear button; both were inventions and are gone */
+/* Button list container */
+#ulx-btn-list {
+  /* Position and size are written by inject.js */
+}
+
+/* Sidebar button */
+/* position:relative is load bearing: the icon and label are absolutely positioned, and
+   without it they anchor to an outer element and all seven icons stack on one point.
+   They used to line up only because anim.js left an inline transform behind, which
+   creates a containing block as a side effect. */
+.sidebar-btn {
+  position: relative;
+  background: var(--color-btn-bg);
+  border: 1px solid var(--color-btn-border);
+  border-radius: 3.75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-btn-label);
+  font-weight: var(--font-weight-btn-label);
+  color: var(--color-btn-text);
+  cursor: pointer;
+}
+
+/* ===== Main panel info bar ===== */
+#ulx-mainpanelhdr {
+  background: var(--color-mainpanelhdr-bg);
+  border: 1px solid var(--color-mainpanelhdr-border);
+  border-radius: var(--radius-mainpanelhdr);
+}
+
+/* ===== Main panel ===== */
+#ulx-mainpanel {
+  background: var(--color-mainpanel-bg);
+  border: 1px solid var(--color-mainpanel-border);
+  border-radius: var(--radius-mainpanel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#ulx-mainpanel-title {
+  font-size: var(--font-size-mainpanel-title);
+  font-weight: var(--font-weight-mainpanel-title);
+  color: var(--color-title);
+  opacity: 0;
+}
+
+#ulx-mainpanel-sub {
+  font-size: var(--font-size-mainpanel-sub);
+  font-weight: var(--font-weight-mainpanel-sub);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  opacity: 0;
+}
+
+/* ============================================================
+ * User panel: avatar, nick and steamid.
+ *
+ * The original positioned everything absolutely, with the two labels at 49 and 52 and
+ * every value pinned at 125. Labels were 3px out of line, long names overflowed and
+ *
+ * nothing was hierarchical. It now uses flex and grid.
+ *   Outer flex: the avatar is fixed width and the text block takes flex 1.
+ *   Inner grid: two columns, label and value, sized by content so labels align left
+ *   Values align left automatically and can ellipsise.
+ *
+ * Hierarchy: the nick is darker and larger, the steamid lighter and smaller.
+ * The name and steamid labels are hidden by default because the data explains itself
+ * and the whole row width goes to content. Turn them on with userLayout.showLabels.
+ * ============================================================ */
+#ulx-userpanel {
+  background: var(--color-userpanel-bg);
+  border: 1px solid var(--color-userpanel-border);
+  border-radius: var(--radius-userpanel);
+  display: flex;
+  flex-direction: column;      /* Drawer on top, always visible handle below */
+  overflow: hidden;
+  box-sizing: border-box;
+  /* usermenu.js writes top and height: the bottom is fixed and it grows upward */
+  cursor: pointer;
+  outline: none;
+  transition: top var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              height var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              background .14s ease;
+}
+
+/* Handle: avatar plus nick. Fixed height; the card bottom does not move, so it shifts up. */
+#ulx-user-main {
+  flex: 0 0 auto;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: var(--user-avatar-gap, 7px);
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+/* Drawer: height grows from 0 to --user-expand-h, out of the card itself. */
+#ulx-user-expand {
+  flex: 0 0 auto;
+  height: 0;
+  /* The drawer holds one row of buttons, vertically centred */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+/* Steamid row: fixed label, value takes the rest, about 100px, enough for a full id */
+.ulx-ue-sid {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 16px;
+  flex: 0 0 auto;
+  line-height: 1.15;
+  font-size: var(--font-size-userpanel);
+}
+.ulx-ue-sid-lbl { flex: 0 0 auto; }
+#usr-val-2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ulx-userpanel.is-open #ulx-user-expand {
+  height: var(--user-expand-h, 52px);
+  padding: 5px;
+  opacity: 1;
+}
+
+#ulx-avatar {
+  position: relative;          /* Anchors the avatar image at inset 0; flex still lays it out */
+  overflow: hidden;            /* Clips the avatar to a circle; border-radius alone cannot clip an absolute child */
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-canvas-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-avatar-glyph, 14px);
+  line-height: 1;
+  color: var(--color-userpanel-bg);   /* The panel colour inverted, lighter than black */
+  user-select: none;
+}
+
+#ulx-user-meta {
+  flex: 1;
+  min-width: 0;              /* Required for ellipsis, or the grid refuses to shrink */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 5px;
+  row-gap: var(--user-line-gap, 2px);   /* Two handle lines: nick and online time */
+  align-content: center;
+}
+
+/* The nick spans both columns so all 106px go to it and even a long name fits.
+   The second row holds the online time label and value. */
+#usr-val-1 { grid-column: 1 / -1; }
+
+
+/* Labels: same size and colour as the original, which had no hierarchy */
+
+/* Nick: unchanged from the original */
+#usr-val-1 {
+  font-size: var(--user-name-size, 10px);
+  color: var(--color-text);
+}
+
+/* Steamid: unchanged from the original */
+#usr-val-2 {
+  font-size: var(--user-id-size, 10px);
+  color: var(--color-text);
+}
+
+/* Label free mode: hide the label column and give the row to the value */
+#ulx-userpanel#ulx-userpanel#ulx-pocket-floor {
+  position: absolute;
+  background: var(--color-canvas-bg);
+}
+
+/* (the old absolute #ulx-avatar rule is gone; see above) */
+
+/* (the old absolute label and value rules are gone; see above) */
+
+/* ===== Animation ===== */
+/* Phase 1: panels slide in from beyond the canvas edges, driven by visibility and transform */
+html.ulx-anim-init #ulx-topbar      { transform: translateY(-35px); }
+html.ulx-anim-init #ulx-bottombar   { transform: translateY(35px); }
+html.ulx-anim-init #ulx-sidebar     { transform: translateX(-171px); }
+html.ulx-anim-init #ulx-mainpanel   { transform: translateX(785px); }
+/* Phase 2: hidden with an initial transform; JS makes it visible at t2 and animates. */
+html.ulx-anim-init #ulx-mainpanelhdr { visibility: hidden; transform: translateY(-35px); }
+html.ulx-anim-init #ulx-userpanel    { visibility: hidden; transform: translateY(55px); }
+html.ulx-anim-init #ulx-search       { transform: translateY(-25px); }
+html.ulx-anim-init .sidebar-btn      { transform: translateX(-157.5px); }
+
+/* ============================================================
+ * Sidebar button: icon and centred label.
+ * Visuals only; no interaction state is defined here.
+ * Icons come from the game VPK, materials/icon16, at their native 16x16.
+ * ============================================================ */
+.sidebar-btn-ico {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -8px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  pointer-events: none;
+}
+.sidebar-btn-ico svg { display: block; }
+.sidebar-btn-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ============================================================
+ * The user card drawer that expands upward.
+ *
+ * It pushes rather than overlays:
+ *   the menu grows from the card top while the sidebar shortens, keeping 5px between them.
+ *   The sidebar therefore transitions too, but only after the startup animation, during
+ *   which html.ulx-anim-init forces transition none, or it would fight the per frame
+ *   height writes from anim.js.
+ * ============================================================ */
+#ulx-sidebar {
+  transition: height var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Transitions are disabled during the startup animation: anim.js drives it frame by
+   frame, and a transition would smooth every frame again and lag the sidebar height. */
+html.ulx-anim-init,
+html.ulx-anim-init *,
+html.ulx-anim-init *::before,
+html.ulx-anim-init *::after {
+  transition: none !important;
+}
+
+/* ---- Row one: profile on the left, settings on the right ---- */
+.ulx-ue-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+/* Equal width buttons: the labels differ in length, so halving the row reads as one group
+   rather than one large and one small button */
+.ulx-ue-row .ulx-um-btn { flex: 1 1 0; min-width: 0; }
+
+/* No border and no fill: two small boxes inside a 165px card break it up.
+   Clickability comes from a hover fill across the row. */
+.ulx-um-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text, #000);
+  font-family: inherit;
+  font-size: var(--font-size-userpanel);
+  font-weight: var(--font-weight-userpanel);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background .12s ease, border-color .12s ease;
+}
+/* The hover colour must differ from the open state fill, or hover is invisible while
+   the drawer is open */
+.ulx-um-btn:hover {
+  background: var(--color-ui-tint-strong, rgba(108,142,191,.2));
+}
+.ulx-um-btn:active { transform: scale(.97); }
+.ulx-um-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5));
+}
+.ulx-um-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  opacity: .75;
+}
+.ulx-um-ico svg { display: block; }
+
+/* ---- Row two: online time ---- */
+/* .ulx-ue-time is gone; online time moved into the three row handle grid */
+/* The time label matches the other labels, so all three rows form one column */
+.ulx-um-time-lbl {
+  font-size: var(--font-size-userpanel);
+  line-height: 1.15;
+  color: var(--color-text);
+}
+/* The value matches the values above and shares their column */
+.ulx-um-time-val {
+  font-size: var(--font-size-userpanel);
+  line-height: 1.15;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* No rule between handle and drawer: a full width line is too heavy in a 165px card */
+
+/* ---- The card itself, a clickable handle ---- */
+/* (a duplicate #ulx-userpanel was merged into the main block; it reset the top and height transition) */
+/* The card stays white. Hover uses a very light cool grey rather than the desktop blue. */
+#ulx-userpanel:hover { background: var(--color-card-hover-bg, #f2f6fd); }
+#ulx-userpanel.is-open { background: var(--color-card-open-bg, #eef4fc); }
+#ulx-userpanel:focus-visible { box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5)); }
+
+/* Expand indicator: pointing up when closed, down when open */
+#ulx-user-caret {
+  position: absolute;
+  right: 6px;
+  /* Anchored 22px from the card top so it still lines up with the avatar row.
+     bottom cannot be used: the handle moves to the top when open and the arrow would follow */
+  top: 22px;   /* Centres the arrow on the avatar row; 21 sits 1px high */
+  width: 6px;
+  height: 6px;
+  border-left: 1.5px solid var(--color-text-muted, #818181);
+  border-top: 1.5px solid var(--color-text-muted, #818181);
+  transform: rotate(45deg);
+  opacity: .5;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .14s ease;
+  pointer-events: none;
+}
+#ulx-userpanel:hover #ulx-user-caret { opacity: .85; }
+#ulx-userpanel.is-open #ulx-user-caret { transform: rotate(225deg); opacity: .85; }
+
+/* ============================================================
+ * Sub panel, a real drawer.
+ *
+ * The outer clip grows in width while the inner panel slides in from the left, which
+ * reads as pulling out. Animating width alone squeezes the content every frame.
+ *
+ * Same language as the user card drawer, one edge moves: that one is pinned at the
+ * bottom and grows up, this one is pinned at the left and grows right.
+ * ============================================================ */
+#ulx-subpanel-clip {
+  transition: width var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              opacity .18s ease;
+}
+#ulx-subpanel {
+  background: var(--color-mainpanel-bg);
+  border: 1px solid var(--color-mainpanel-border);
+  border-radius: var(--radius-mainpanel);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+#ulx-mainpanel {
+  transition: left var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              width var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+/* No title at the top: the selected sidebar button already says which page is open */
+
+/* Selected state appears only after a real click; nothing is highlighted by default */
+.sidebar-btn.is-selected {
+  background: var(--color-ui-tint-strong, rgba(108,142,191,.2));
+  border-color: var(--color-canvas-border);
+}
+/* ============================================================
+ * The three window control buttons.
+ *
+ *   left green, go back
+ *   middle amber, home
+ *   right red, close
+ *
+ * The circle is solid filled, all three glyphs share --color-ctrl-glyph, and the
+ * circle darkens on hover. The tooltip waits TIP_DELAY; keyboard focus shows it at once.
+ * ============================================================ */
+
+
+/* One tooltip shared by all three, attached to the row rather than to a button: a
+   button level tooltip changes containing block with state, which moved it 25px and
+   covered its neighbour. On the row it never moves.
+   It cannot go below either, because the top bar clips its overflow for the animation. */
+#ulx-ctrl-tip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+  padding: 3px 8px;              /* Reduced height: 2.85px of overflow cut into the top bar corner */
+  border-radius: 5px;
+  background: var(--color-tip-bg, #ffffff);
+  color: var(--color-tip-text, #000000);
+  font-size: var(--font-size-tip, 11px);
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+  z-index: 60;
+  /* No drop shadow: the top bar clips it flat, cutting about 13px of the blur.
+     A border gives an edge inside the element instead. */
+  /* A white tooltip on a white bar has no plane contrast, and a 1px 16% line measures
+     only 1.32:1. A box-shadow ring is more even than a thicker border and is not clipped. */
+  border: 1px solid var(--color-tip-border, rgba(0, 0, 0, .16));
+  box-shadow: 0 0 0 1px var(--color-tip-ring, rgba(0, 0, 0, .28));
+}
+#ulx-ctrl-tip.is-show { opacity: 1; }
+
+/* Sub panel empty state: shown when a module has no content, never a blank panel */
+#ulx-sp-body { width: 100%; height: 100%; }
+.ulx-sp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-userpanel);
+  text-align: center;
+}
+
+/* Avatar image, laid over the placeholder letter once Steam supplies it */
+/* position: relative is required, or inset 0 anchors the image to the whole card */
+#ulx-avatar .ulx-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#ulx-avatar.has-img .ulx-avatar-img { opacity: 1; }
+#ulx-ping-dot.ping-good { background: var(--color-ping-good, #2da44e); }
+#ulx-ping-dot.ping-mid  { background: var(--color-ping-mid, #bf8700); }
+#ulx-ping-dot.ping-bad  { background: var(--color-ping-bad, #cf222e); }
+
+/* ============================================================
+ * P3 pages: online and my record.
+ *
+ * Every variable is injected from config.js through inject.js; no value is written here.
+ * ============================================================ */
+#ulx-mainpanel-body {
+  position: absolute;
+  left: var(--space-page-pad);
+  right: var(--space-page-pad);
+  top: var(--page-body-top);
+  bottom: var(--space-page-pad);
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-size: var(--font-size-page-base);
+  color: var(--color-text);
+}
+
+/* ---- Page navigation inside the sub panel ---- */
+.ulx-nav-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-nav-item-y) var(--space-nav-item-x);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--font-size-page-nav);
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: var(--radius-page-nav);
+  transition: background var(--page-dur-fast) var(--anim-easing);
+}
+.ulx-nav-item:hover { background: var(--color-card-hover-bg); }
+.ulx-nav-item.is-active {
+  background: var(--color-nav-active-bg);
+  color: var(--color-nav-active-fg);
+}
+
+/* ---- Page header: label, figure and unit ---- */
+.ulx-page-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-gap4);
+  padding-bottom: var(--space-gap6);
+  border-bottom: 1px solid var(--color-page-line);
+  margin-bottom: var(--space-gap8);
+}
+.ulx-page-k { font-size: var(--font-size-page-sm); color: var(--color-text-muted); }
+.ulx-page-num { font-size: var(--font-size-page-num); font-weight: var(--font-weight-page-num); line-height: 1; }
+.ulx-page-unit { font-size: var(--font-size-page-sm); color: var(--color-text-muted); }
+.ulx-page-stale { margin-left: auto; font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-page-empty, .ulx-page-loading {
+  padding: var(--space-gap16) 0;
+  text-align: center;
+  font-size: var(--font-size-page-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- Table ---- */
+.ulx-tbl { display: flex; flex-direction: column; }
+.ulx-tbl-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr .7fr .7fr .7fr;
+  gap: var(--space-gap4);
+  padding: var(--space-gap4) 0;
+  border-bottom: 1px solid var(--color-page-line-soft);
+}
+.ulx-tbl-row.is-head {
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+  border-bottom-color: var(--color-page-line);
+}
+.ulx-tbl-c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ulx-tbl-c.is-name { color: var(--color-text); }
+.ulx-tbl-c.is-time { color: var(--color-text-muted); }
+
+/* ---- My record: figure cards ---- */
+.ulx-cards {
+  display: grid;
+  /* Five cards. Four columns would leave a second row of one and three empty cells. */
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-gap8);
+  margin-bottom: var(--space-gap10);
+}
+.ulx-card {
+  padding: var(--space-gap8);
+  border: 1px solid var(--color-page-line);
+  border-radius: var(--radius-page-card);
+  background: var(--color-page-card-bg);
+}
+.ulx-card-k { display: block; font-size: var(--font-size-page-xs); color: var(--color-text-muted); margin-bottom: var(--space-gap2); }
+.ulx-card-v { display: flex; align-items: baseline; gap: var(--space-gap2); }
+.ulx-card-num { font-size: var(--font-size-page-cardnum); font-weight: var(--font-weight-page-cardnum); line-height: 1.1; }
+.ulx-card-unit { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+
+.ulx-sec-title {
+  margin: var(--space-gap10) 0 var(--space-gap4);
+  font-size: var(--font-size-page-sec);
+  font-weight: var(--font-weight-page-sec);
+  color: var(--color-text-muted);
+}
+.ulx-meta { display: flex; gap: var(--space-gap16); }
+.ulx-meta-row { display: flex; gap: var(--space-gap4); align-items: baseline; }
+.ulx-meta-k { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-meta-v { font-size: var(--font-size-page-base); }
+
+/* P3 additions: list container, truncation note and a three column table */
+.ulx-tbl-wrap { display: block; }
+.ulx-tbl.is-3col .ulx-tbl-row { grid-template-columns: 1.2fr 1fr 1.4fr; }
+.ulx-tbl-more {
+  padding: var(--space-gap8) 0;
+  text-align: center;
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+}
+
+/* P4 timeline: filter bar and a four column table */
+.ulx-tl-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap10);
+  padding-bottom: var(--space-gap6);
+  border-bottom: 1px solid var(--color-page-line);
+}
+.ulx-tl-f { display: flex; align-items: center; gap: var(--space-gap4); }
+.ulx-tl-fk { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-tl-sel {
+  font-family: inherit;
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text);
+  background: var(--color-page-card-bg);
+  border: 1px solid var(--color-page-line);
+  border-radius: var(--radius-page-nav);
+  padding: 1px var(--space-gap4);
+  max-width: 120px;
+}
+.ulx-tl-count {
+  padding: var(--space-gap6) 0 var(--space-gap2);
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+}
+.ulx-tbl.is-tl .ulx-tbl-row { grid-template-columns: .8fr 1fr 1fr 2.2fr; }
+.ulx-tbl-c.is-evt { color: var(--color-text-muted); }
+.ulx-tl-brief {
+  font-style: normal;
+  margin-left: var(--space-gap4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-page-xs);
+}
+
+/* P4 curve: inline SVG, no chart library */
+.ulx-cv-box { padding-top: var(--space-gap8); }
+.ulx-cv { display: block; width: 100%; height: auto; }
+.ulx-cv-grid { stroke: var(--color-page-line-soft); stroke-width: 1; }
+.ulx-cv-tick {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-page-xs);
+  font-family: inherit;
+}
+.ulx-cv-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ulx-cv-line.is-peak { stroke: var(--color-canvas-border); }
+.ulx-cv-line.is-avg { stroke: var(--color-text-muted); stroke-width: 1.5; }
+.ulx-cv-legend { display: flex; gap: var(--space-gap16); padding-top: var(--space-gap6); }
+.ulx-cv-lg { display: flex; align-items: center; gap: var(--space-gap4); font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-cv-dot { display: inline-block; width: 10px; height: 2px; border-radius: 1px; }
+.ulx-cv-dot.is-peak { background: var(--color-canvas-border); }
+.ulx-cv-dot.is-avg { background: var(--color-text-muted); }
+
+/* P4 player detail: session bar chart, hand built SVG */
+.ulx-pd-bars { display: block; width: 100%; height: auto; margin-top: var(--space-gap4); }
+.ulx-pd-bar { fill: var(--color-canvas-border); opacity: .75; }
+.ulx-pd-bar:hover { opacity: 1; }
+.ulx-pd-body { padding-top: var(--space-gap4); }
+
+/* A one point path holds only a moveto and strokes nothing, so draw a marker */
+.ulx-cv-pt.is-peak { fill: var(--color-canvas-border); stroke: none; }
+.ulx-cv-pt.is-avg { fill: var(--color-text-muted); stroke: none; }
+/* Player detail event table: three columns */
+.ulx-tbl.is-pd .ulx-tbl-row { grid-template-columns: .8fr 1fr 2.2fr; }
+
+</style>
+</head>
+<body>
+
+  <!-- ==========================================================
+  Layer 1: the desktop behind everything, 960x540
+  ========================================================== -->
+  <div id="ulx-canvas" style="left: 0px; top: 0px; width: 960px; height: 540px;">
+
+    <div id="ulx-mainpanelhdr" style="left: 175px; top: 40px; width: 780px; height: 30px; transform: translateY(0px); visibility: visible;"></div>
+
+    <div id="ulx-userpanel" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" style="left: 5px; top: 450px; width: 165px; height: 50px; transform: translateY(0px); visibility: visible;">
+      <!-- Handle: avatar, nick and online time.
+           The nick spans the full 106px row so even a long name survives;
+           the steamid moved into the drawer and appears on expand. -->
+      <div id="ulx-user-main">
+        <div id="ulx-avatar" data-t="user.avatar">?</div>
+        <div id="ulx-user-meta">
+          <span id="usr-val-1" data-t-ph="value.none">null</span>
+          <span class="ulx-um-time-lbl" data-t="user.online">在线时长</span><span class="ulx-um-time-val" id="ulx-online-time">00:00:02</span>
+        </div>
+      </div>
+      <!-- Drawer: steamid and two actions -->
+      <div id="ulx-user-expand">
+        <div class="ulx-ue-sid">
+          <span class="ulx-ue-sid-lbl" data-t="user.steamid">steamID</span>
+          <span id="usr-val-2" data-t-ph="value.none">null</span>
+        </div>
+        <div class="ulx-ue-row">
+          <button type="button" class="ulx-um-btn" data-act="profile">
+            <span class="ulx-um-ico"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span><span data-t="user.profile">个人信息</span>
+          </button>
+          <button type="button" class="ulx-um-btn" data-act="settings">
+            <span class="ulx-um-ico"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span data-t="user.settings">设置</span>
+          </button>
+        </div>
+      </div>
+      <span id="ulx-user-caret" aria-hidden="true"></span>
+    </div>
+<!-- Pocket base: a cover below the bottom bar that hides the lower half of the user panel -->
+    <div id="ulx-pocket-floor" style="left: 5px; top: 535px; width: 165px; height: 5px;"></div>
+
+    <div id="ulx-topbar" style="left: 5px; top: 5px; width: 950px; height: 30px; transform: translateY(0px);">
+      <div id="ulx-topbar-title" data-t="app.title">Ultra Ulx</div>
+      <div id="ulx-ctrl-dots">
+        <!-- Three window controls: left green go back, middle amber home, right red close.
+             inject.js injects the glyphs from ULX_ICONS; hover shows a tooltip. -->
+        <div class="ctrl-dot ctrl-back" role="button" tabindex="0" data-act="back" data-t="win.back" data-t-attr="data-tip" aria-label="返回上一级" data-tip="返回上一级"><span class="ctrl-ico"><svg width="12" height="12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"></path></svg></span></div>
+        <div class="ctrl-dot ctrl-home" role="button" tabindex="0" data-act="home" data-t="win.home" data-t-attr="data-tip" aria-label="回到开屏页" data-tip="回到开屏页"><span class="ctrl-ico"><svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.29292 2.29289C9.68345 1.90237 10.3166 1.90237 10.7071 2.29289L17.7071 9.29289C17.9931 9.57889 18.0787 10.009 17.9239 10.3827C17.7691 10.7564 17.4045 11 17 11H16V17C16 17.5523 15.5523 18 15 18H13C12.4477 18 12 17.5523 12 17V14C12 13.4477 11.5523 13 11 13H9.00003C8.44774 13 8.00003 13.4477 8.00003 14V17C8.00003 17.5523 7.55231 18 7.00003 18H5.00003C4.44774 18 4.00003 17.5523 4.00003 17V11H3.00003C2.59557 11 2.23093 10.7564 2.07615 10.3827C1.92137 10.009 2.00692 9.57889 2.29292 9.29289L9.29292 2.29289Z"></path></svg></span></div>
+        <div class="ctrl-dot ctrl-close" role="button" tabindex="0" data-act="close" data-t="win.close" data-t-attr="data-tip" aria-label="关闭窗口" data-tip="关闭窗口"><span class="ctrl-ico"><svg width="12" height="12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path></svg></span></div>
+        <!-- One tooltip shared by all three, attached to the row: a button level tooltip
+             drifts with its containing block and covered the neighbouring button. -->
+        <div id="ulx-ctrl-tip" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="ulx-bottombar" style="left: 5px; top: 505px; width: 950px; height: 30px; transform: translateY(0px);">
+      <span id="ulx-status-dot"></span>
+      <span id="btm-srv-lbl" data-t="bottom.server">当前服务器:</span>
+      <span id="btm-srv-val" data-t-ph="value.none">null</span>
+      <span class="btm-divider" id="btm-div-l1" data-t="bottom.divider" style="left: 115.647px;">|</span>
+      <span id="btm-ply-lbl" data-t="bottom.players">玩家数量:</span>
+      <span id="btm-ply-val" data-t-ph="value.none">null</span>
+      <span class="btm-divider" id="btm-div-l2" data-t="bottom.divider" style="left: 189.647px;">|</span>
+      <span id="btm-map-lbl" data-t="bottom.map">当前地图:</span>
+      <span id="btm-map-val" data-t-ph="value.none">null</span>
+      <span class="btm-divider" id="btm-div-l3" data-t="bottom.divider" style="left: 287.163px;">|</span>
+      <span class="btm-divider" id="btm-div-r1" data-t="bottom.divider" style="left: 812.866px;">|</span>
+      <span id="ulx-btm-date" data-t-ph="value.date">2026-10-18</span>
+      <span class="btm-divider" id="btm-div-r2" data-t="bottom.divider" style="left: 873.28px;">|</span>
+      <span id="ulx-btm-ping" data-t-ph="value.ping">null/ms</span>
+      <span id="ulx-ping-dot"></span>
+    </div>
+
+    <div id="ulx-sidebar" style="left: 5px; top: 40px; width: 165px; height: 405px; transform: translateX(0px);">
+      <div id="ulx-search" style="left: 6.5px; top: 4px; width: 150px; height: 20px; transform: translateY(0px);">
+        <!-- Empty state: the icon and the word search centred together -->
+        <span class="ulx-search-hint" aria-hidden="true">
+          <span class="uh-ico"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span><span class="uh-txt" data-t="search.placeholder">搜索</span>
+        </span>
+        <!-- Filled: the icon moves left and the text becomes left aligned -->
+        <span class="ulx-search-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+        <input type="text" autocomplete="off" spellcheck="false" data-t="search.placeholder" data-t-attr="aria-label" aria-label="搜索">
+      </div>
+      <div id="ulx-btn-list" style="position: absolute; left: 6.5px; top: 34px;"><div class="sidebar-btn" data-btn-index="0" data-module="items" data-label="道具" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></span><span class="sidebar-btn-label">道具</span></div><div class="sidebar-btn" data-btn-index="1" data-module="weapons" data-label="武器" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"></path><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"></path><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path><path d="m5 14 4 4"></path><path d="m5 21-2-2"></path><path d="M7.5 16.5 4 20"></path></svg></span><span class="sidebar-btn-label">武器</span></div><div class="sidebar-btn" data-btn-index="2" data-module="maps" data-label="地图" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"></path><path d="M15 5.764v15"></path><path d="M9 3.236v15"></path></svg></span><span class="sidebar-btn-label">地图</span></div><div class="sidebar-btn" data-btn-index="3" data-module="groups" data-label="权限" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span class="sidebar-btn-label">权限</span></div><div class="sidebar-btn" data-btn-index="4" data-module="bans" data-label="封禁" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span><span class="sidebar-btn-label">封禁</span></div><div class="sidebar-btn" data-btn-index="5" data-module="commands" data-label="命令" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 5px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><span class="sidebar-btn-label">命令</span></div><div class="sidebar-btn" data-btn-index="6" data-module="logs" data-label="日志" role="button" tabindex="0" style="width: 150px; height: 25px; margin-bottom: 0px; transform: translateX(0px);"><span class="sidebar-btn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"></path><path d="M15 8h-5"></path><path d="M19 17V5a2 2 0 0 0-2-2H4"></path><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"></path></svg></span><span class="sidebar-btn-label">日志</span></div></div>
+    </div>
+
+    <!-- Sub panel: the outer clip grows in width while the inner panel slides in.
+         Animating width alone squeezes the content and reads as expanding, not pulling. -->
+    <div id="ulx-subpanel-clip" aria-hidden="true" style="position: absolute; left: 175px; top: 75px; height: 425px; width: 0px; overflow: hidden; opacity: 0;">
+      <div id="ulx-subpanel" style="position: absolute; left: 0px; top: 0px; height: 100%; width: 180px; transform: translateX(-100%);"><div id="ulx-sp-body"></div></div>
+    </div>
+
+    <div id="ulx-mainpanel" style="left: 175px; top: 75px; width: 780px; height: 425px; transform: translateX(0px);">
+      <div id="ulx-mainpanel-title" data-t="panel.title" style="opacity: 1;">ultra ulx</div>
+      <div id="ulx-mainpanel-sub" data-t="panel.sub" style="opacity: 1;">感谢您的使用</div>
+      <div id="ulx-mainpanel-body" hidden=""></div>
+    </div>
+
+  </div><!-- /#ulx-canvas -->
+
+  <!-- ==========================================================
+  Script load order:
+    1. config.js  global parameters
+    2. inject.js  injects CSS variables and DOM positions
+    3. anim.js    animation engine
+    4. main.js    startup controller
+  ========================================================== -->
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+
+</body></html>

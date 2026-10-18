@@ -1,0 +1,2 @@
+[FATAL] 端口 18877 已被占用 —— 这次启动是无效的，别拿它当验证依据。
+[FATAL] 先杀干净：Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*_server.mjs*' } | Stop-Process -Force

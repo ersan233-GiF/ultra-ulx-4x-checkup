@@ -1,0 +1,85 @@
+// This file stores clientside settings for XGUI.
+"themeSecondary"	
+{
+	"r"	"255"
+	"b"	"255"
+	"a"	"255"
+	"g"	"255"
+}
+"logVerbosity"	"normal"
+"animationsEnabled"	"true"
+"animSpeed"	"1"
+"themeAccent"	
+{
+	"r"	"24"
+	"b"	"220"
+	"a"	"255"
+	"g"	"94"
+}
+"xguipos"	
+{
+	"pos"	"5"
+	"xoff"	"0"
+	"yoff"	"0"
+}
+"showLoadMsgs"	true
+"infoColor"	
+{
+	"r"	255
+	"b"	255
+	"a"	255
+	"g"	255
+}
+"themePrimary"	
+{
+	"r"	"248"
+	"b"	"251"
+	"a"	"255"
+	"g"	"249"
+}
+"animIntype"	1
+"animOuttype"	1
+"themeProfile"	"white-workbench-20260706e"
+"fontSize"	"23"
+"animTime"	0.14
+"themeDanger"	
+{
+	"r"	"204"
+	"b"	"55"
+	"a"	"255"
+	"g"	"55"
+}
+"panelTransparency"	"0"
+"quickPermissionShortcuts"	
+{
+	"ulx kick"
+	"ulx ban"
+	"ulx noclip"
+	"xgui_svsettings"
+}
+"settingOrder"	
+{
+	"sandbox"
+	"server"
+	"client"
+}
+"skin"	"UltraXGUI"
+"clickOutClose"	true
+"logTimestampFormat"	"%H:%M:%S"
+"themeWarning"	
+{
+	"r"	"180"
+	"b"	"36"
+	"a"	"255"
+	"g"	"124"
+}
+"moduleOrder"	
+{
+	"commands"
+	"groups"
+	"maps"
+	"settings"
+	"bans"
+	"items"
+}
+"language"	"zh-cn"

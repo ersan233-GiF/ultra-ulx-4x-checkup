@@ -1,0 +1,28 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
+const tab = list.find(x => x.type === "page");
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || "?").split("\n")[0]); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: "file:///" + path.join(DIR, "app/index.html").replace(/\\/g, "/") + "?_b=" + Date.now() });
+await sleep(3600);
+errs.length = 0;
+console.log("=== 中文 ===");
+for (const r of JSON.parse(await ev("JSON.stringify((function(){var o=[\"btm-srv-lbl\",\"btm-srv-val\",\"btm-div-l1\",\"btm-ply-lbl\",\"btm-ply-val\",\"btm-div-l2\",\"btm-map-lbl\",\"btm-map-val\",\"btm-div-l3\",\"btm-div-r1\",\"ulx-btm-date\",\"btm-div-r2\",\"ulx-btm-ping\"];var rect=function(id){var e=document.getElementById(id);if(!e)return null;var r=document.createRange();r.selectNodeContents(e);var b=r.getBoundingClientRect();return {l:b.left,r:b.right,w:b.width};};var out=[];for(var i=1;i<o.length-1;i++){if(o[i].indexOf(\"btm-div\")!==0)continue;var a=rect(o[i-1]),b=rect(o[i+1]),m=rect(o[i]);out.push({id:o[i],before:+(m.l-a.r).toFixed(2),after:+(b.l-m.r).toFixed(2)});}return out;})())"))) console.log("  " + r.id.padEnd(14) + " 前 " + String(r.before).padStart(7) + "  后 " + String(r.after).padStart(7));
+await ev("ULX_TEXT.setLang(\"en\")");
+await sleep(600);
+console.log("=== 英文 ===");
+for (const r of JSON.parse(await ev("JSON.stringify((function(){var o=[\"btm-srv-lbl\",\"btm-srv-val\",\"btm-div-l1\",\"btm-ply-lbl\",\"btm-ply-val\",\"btm-div-l2\",\"btm-map-lbl\",\"btm-map-val\",\"btm-div-l3\",\"btm-div-r1\",\"ulx-btm-date\",\"btm-div-r2\",\"ulx-btm-ping\"];var rect=function(id){var e=document.getElementById(id);if(!e)return null;var r=document.createRange();r.selectNodeContents(e);var b=r.getBoundingClientRect();return {l:b.left,r:b.right,w:b.width};};var out=[];for(var i=1;i<o.length-1;i++){if(o[i].indexOf(\"div-\")!==0)continue;var a=rect(o[i-1]),b=rect(o[i+1]),m=rect(o[i]);out.push({id:o[i],before:+(m.l-a.r).toFixed(2),after:+(b.l-m.r).toFixed(2)});}return out;})())"))) console.log("  " + r.id.padEnd(14) + " 前 " + String(r.before).padStart(7) + "  后 " + String(r.after).padStart(7));
+await ev("ULX_TEXT.setLang(\"zh\")");
+console.log("ERRORS: " + JSON.stringify(errs));
+ws.close();

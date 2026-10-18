@@ -1,0 +1,62 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const SHOTS = path.join(DIR, 'shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch('http://127.0.0.1:9334/json/list')).json();
+const tab = list.find(x => x.type === 'page' && x.url.includes('preview'));
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); let errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || '?').split('\n')[0]); }
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') { errs.push('console.error: ' + m.params.args.map(a => a.value || a.description || '').join(' ').slice(0,200)); }
+};
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const evp = async (expr) => {
+  const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.result && r.result.exceptionDetails) return 'THROWN:' + String((r.result.exceptionDetails.exception || {}).description || '').split('\n')[0];
+  return r.result.result.value; };
+const grab = async (name, clip, scale) => {
+  const s = await send('Page.captureScreenshot', { format: 'png', clip: Object.assign({ scale: scale || 1 }, clip), captureBeyondViewport: true });
+  fs.writeFileSync(path.join(SHOTS, name), Buffer.from(s.result.data, 'base64')); };
+const WF = '(function(){try{return document.getElementById("frame").contentWindow;}catch(e){return null;}})()';
+const inF = (expr) => '(function(){var W=' + WF + ';if(!W)return "NOFRAME";return (' + expr + ');})()';
+const log = (k, v) => console.log(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
+await send('Page.enable'); await send('Runtime.enable');
+await send('Page.reload', { ignoreCache: true });
+await sleep(12000);
+errs = [];
+const rect = JSON.parse(await evp('JSON.stringify((function(){var f=document.getElementById("frame");var r=f.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})())'));
+log('iframe rect', rect);
+const stage = JSON.parse(await evp('JSON.stringify((function(){var r=document.getElementById("stage").getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})())'));
+log('stage rect', stage);
+const fs2 = await send('Page.getLayoutMetrics'); log('viewport', {w: Math.round(fs2.result.cssLayoutViewport.clientWidth), h: Math.round(fs2.result.cssLayoutViewport.clientHeight)});
+await grab('r0-full-console.png', { x: 0, y: 0, width: Math.round(fs2.result.cssLayoutMetrics ? 0 : stage.x + stage.w), height: stage.y + stage.h }, 1);
+log('pages.js 在', await evp(inF('!!W.ULX_PAGES')));
+log('点日志', await evp(inF('(function(){var b=W.document.querySelector("#ulx-btn-list .sidebar-btn[data-module=logs]");if(!b)return "NOTFOUND";b.click();return "clicked";})()')));
+await sleep(1600);
+await grab('r1-online-page.png', { x: rect.x, y: rect.y, width: rect.w, height: rect.h }, 1);
+await grab('r1-online-detail.png', { x: rect.x + 176, y: rect.y + 74, width: 785, height: 428 }, 2);
+log('SP/nav 几何', await evp(inF('JSON.stringify((function(){var q=function(s){var e=W.document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();var cs=W.getComputedStyle(e);return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),pad:cs.padding,fs:cs.fontSize,ff:cs.fontFamily.split(",")[0]};};return {subpanel:q("#ulx-subpanel"),spBody:q("#ulx-sp-body"),nav0:q("#ulx-sp-body .ulx-nav-item:nth-child(1)"),nav1:q("#ulx-sp-body .ulx-nav-item:nth-child(2)"),nav1After:null,spBodyChildren:W.document.getElementById("ulx-sp-body").children.length};})())')));
+log('在线页文字', await evp(inF('W.document.getElementById("ulx-mainpanel-body").textContent.replace(/\\s+/g," ").trim()')));
+log('页头/表格几何', await evp(inF('JSON.stringify((function(){var b=W.document.getElementById("ulx-mainpanel-body");var rr=[];Array.from(b.querySelectorAll(".ulx-tbl-row")).forEach(function(row){var cs=W.getComputedStyle(row);var cs2=[];Array.from(row.children).forEach(function(c){var r=c.getBoundingClientRect();cs2.push(+r.width.toFixed(1));});rr.push({cols:cs.gridTemplateColumns,cells:cs2,bottom:+row.getBoundingClientRect().bottom.toFixed(1)});});var hd=b.querySelector(".ulx-page-head");var st=b.querySelector(".ulx-page-stale");return {bodyRect:(function(){var r=b.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)};})(),scrollH:b.scrollHeight,clientH:b.clientHeight,head:hd?hd.textContent.replace(/\\s+/g," ").trim():null,stale:st?{text:st.textContent,x:+st.getBoundingClientRect().x.toFixed(1)}:null,rows:rr};})())')));
+log('切到道具模块', await evp(inF('(function(){var b=W.document.querySelector("#ulx-btn-list .sidebar-btn[data-module=items]");b.click();return "clicked";})()')));
+await sleep(900);
+log('切模块后 主面板状态', await evp(inF('JSON.stringify((function(){var t=W.document.getElementById("ulx-mainpanel-title"),b=W.document.getElementById("ulx-mainpanel-body"),s=W.document.getElementById("ulx-sp-body");return {titleHidden:t.hidden,bodyHidden:b.hidden,bodyText:b.textContent.replace(/\\s+/g," ").trim().slice(0,60),spText:s.textContent.replace(/\\s+/g," ").trim().slice(0,60),pagesCurrent:(W.ULX_PAGES&&W.ULX_PAGES.current&&W.ULX_PAGES.current())};})())')));
+await grab('r2-switched-module.png', { x: rect.x, y: rect.y, width: rect.w, height: rect.h }, 1);
+log('回日志', await evp(inF('(function(){W.document.querySelector("#ulx-btn-list .sidebar-btn[data-module=logs]").click();return "ok";})()')));
+await sleep(1200);
+log('点我的记录', await evp(inF('(function(){var b=W.document.querySelector("#ulx-sp-body .ulx-nav-item[data-page=me]");if(!b)return "NONAV";b.click();return "ok";})()')));
+await sleep(1600);
+await grab('r3-me-page.png', { x: rect.x, y: rect.y, width: rect.w, height: rect.h }, 1);
+await grab('r3-me-detail.png', { x: rect.x + 176, y: rect.y + 74, width: 785, height: 428 }, 2);
+log('我的记录文字', await evp(inF('W.document.getElementById("ulx-mainpanel-body").textContent.replace(/\\s+/g," ").trim()')));
+log('me 页表格列宽', await evp(inF('JSON.stringify(Array.from(W.document.querySelectorAll("#ulx-mainpanel-body .ulx-tbl-row")).map(function(row){var cs=W.getComputedStyle(row);var cells=Array.from(row.children).map(function(c){var r=c.getBoundingClientRect();return {w:+r.width.toFixed(1),x:+r.x.toFixed(1),t:c.textContent};});return {grid:cs.gridTemplateColumns,cells:cells};}))')));
+log('me 卡片', await evp(inF('JSON.stringify(Array.from(W.document.querySelectorAll("#ulx-mainpanel-body .ulx-card")).map(function(c){var r=c.getBoundingClientRect();return {w:+r.width.toFixed(1),h:+r.height.toFixed(1),txt:c.textContent};}))')));
+log('ERR-after-steps', errs.slice(0,6));
+fs.writeFileSync(path.join(DIR,'_review-state.json'), JSON.stringify({rect,stage}, null, 1));
+ws.close();

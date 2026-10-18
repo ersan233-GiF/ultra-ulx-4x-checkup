@@ -1,0 +1,2 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+console.log(JSON.stringify(await step("-- Names end.lua defines. If they exist, end.lua ran.\nreturn {\n  addForcedDownload = type(ulx.addForcedDownload),\n  clearGimpSays = type(ulx.clearGimpSays),\n  addGimpSay = type(ulx.addGimpSay),\n  addAdvert = type(ulx.addAdvert),\n  HOOK_ULXDONELOADING = tostring(ulx.HOOK_ULXDONELOADING),\n}"), null, 1).slice(0, 700));

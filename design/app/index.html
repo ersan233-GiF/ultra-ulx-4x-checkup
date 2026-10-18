@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ultra ULX</title>
+  <!-- The startup animation initial state. This must run synchronously in head:
+       At the end of body or on DOMContentLoaded it runs after the first frame, so the
+       panels flash at their final position first. When the script never runs the class is not added and the UI starts in its visible end state. -->
+  <script>
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('ulx-anim-init');
+      /* Fallback: release even if the animation never finishes, never park the UI off screen */
+      setTimeout(function () { r.classList.remove('ulx-anim-init'); }, 3000);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/vars.css?v=1791732726313">
+</head>
+<body>
+
+  <!-- ==========================================================
+  Layer 1: the desktop behind everything, 960x540
+  ========================================================== -->
+  <div id="ulx-canvas">
+
+    <div id="ulx-mainpanelhdr"></div>
+
+    <div id="ulx-userpanel">
+      <!-- Handle: avatar, nick and online time.
+           The nick spans the full 106px row so even a long name survives;
+           the steamid moved into the drawer and appears on expand. -->
+      <div id="ulx-user-main">
+        <div id="ulx-avatar" data-t="user.avatar"></div>
+        <div id="ulx-user-meta">
+          <span id="usr-val-1" data-t-ph="value.none"></span>
+          <span class="ulx-um-time-lbl" data-t="user.online"></span><span class="ulx-um-time-val" id="ulx-online-time"></span>
+        </div>
+      </div>
+      <!-- Drawer: steamid and two actions -->
+      <div id="ulx-user-expand">
+        <div class="ulx-ue-sid">
+          <span class="ulx-ue-sid-lbl" data-t="user.steamid"></span>
+          <span id="usr-val-2" data-t-ph="value.none"></span>
+        </div>
+        <div class="ulx-ue-row">
+          <button type="button" class="ulx-um-btn" data-act="profile">
+            <span class="ulx-um-ico"></span><span data-t="user.profile"></span>
+          </button>
+          <button type="button" class="ulx-um-btn" data-act="settings">
+            <span class="ulx-um-ico"></span><span data-t="user.settings"></span>
+          </button>
+        </div>
+      </div>
+      <span id="ulx-user-caret" aria-hidden="true"></span>
+    </div>
+<!-- Pocket base: a cover below the bottom bar that hides the lower half of the user panel -->
+    <div id="ulx-pocket-floor"></div>
+
+    <div id="ulx-topbar">
+      <div id="ulx-topbar-title" data-t="app.title"></div>
+      <div id="ulx-ctrl-dots">
+        <!-- Three window controls: left green go back, middle amber home, right red close.
+             inject.js injects the glyphs from ULX_ICONS; hover shows a tooltip. -->
+        <div class="ctrl-dot ctrl-back" role="button" tabindex="0"  data-act="back"   data-t="win.back" data-t-attr="data-tip"><span class="ctrl-ico"></span></div>
+        <div class="ctrl-dot ctrl-home" role="button" tabindex="0"  data-act="home"   data-t="win.home" data-t-attr="data-tip"><span class="ctrl-ico"></span></div>
+        <div class="ctrl-dot ctrl-close" role="button" tabindex="0" data-act="close"  data-t="win.close" data-t-attr="data-tip"><span class="ctrl-ico"></span></div>
+        <!-- One tooltip shared by all three, attached to the row: a button level tooltip
+             drifts with its containing block and covered the neighbouring button. -->
+        <div id="ulx-ctrl-tip" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="ulx-bottombar">
+      <span id="ulx-status-dot"></span>
+      <span id="btm-srv-lbl" data-t="bottom.server"></span>
+      <span id="btm-srv-val" data-t-ph="value.none"></span>
+      <span class="btm-divider" id="btm-div-l1" data-t="bottom.divider"></span>
+      <span id="btm-ply-lbl" data-t="bottom.players"></span>
+      <span id="btm-ply-val" data-t-ph="value.none"></span>
+      <span class="btm-divider" id="btm-div-l2" data-t="bottom.divider"></span>
+      <span id="btm-map-lbl" data-t="bottom.map"></span>
+      <span id="btm-map-val" data-t-ph="value.none"></span>
+      <span class="btm-divider" id="btm-div-l3" data-t="bottom.divider"></span>
+      <span class="btm-divider" id="btm-div-r1" data-t="bottom.divider"></span>
+      <span id="ulx-btm-date" data-t-ph="value.date"></span>
+      <span class="btm-divider" id="btm-div-r2" data-t="bottom.divider"></span>
+      <span id="ulx-btm-ping" data-t-ph="value.ping"></span>
+      <span id="ulx-ping-dot"></span>
+    </div>
+
+    <div id="ulx-sidebar">
+      <div id="ulx-search">
+        <!-- Empty state: the icon and the word search centred together -->
+        <span class="ulx-search-hint" aria-hidden="true">
+          <span class="uh-ico"></span><span class="uh-txt" data-t="search.placeholder"></span>
+        </span>
+        <!-- Filled: the icon moves left and the text becomes left aligned -->
+        <span class="ulx-search-ico" aria-hidden="true"></span>
+        <input type="text" autocomplete="off" spellcheck="false" data-t="search.placeholder" data-t-attr="aria-label">
+      </div>
+      <div id="ulx-btn-list"></div>
+    </div>
+
+    <!-- Sub panel: the outer clip grows in width while the inner panel slides in.
+         Animating width alone squeezes the content and reads as expanding, not pulling. -->
+    <div id="ulx-subpanel-clip" aria-hidden="true">
+      <div id="ulx-subpanel"><div id="ulx-sp-body"></div></div>
+    </div>
+
+    <div id="ulx-mainpanel">
+      <div id="ulx-mainpanel-title" data-t="panel.title"></div>
+      <div id="ulx-mainpanel-sub" data-t="panel.sub"></div>
+      <div id="ulx-mainpanel-body" hidden></div>
+    </div>
+
+  </div><!-- /#ulx-canvas -->
+
+  <!-- ==========================================================
+  Script load order:
+    1. config.js  global parameters
+    2. inject.js  injects CSS variables and DOM positions
+    3. anim.js    animation engine
+    4. main.js    startup controller
+  ========================================================== -->
+  <script src="js/data.js?v=1791732084694"></script>
+  <script src="js/text.js?v=1791733321144"></script>
+  <script src="js/icons.js?v=1791732084695"></script>
+  <script src="js/config.js?v=1791732725935"></script>
+  <script src="js/usermenu.js?v=1791732112824"></script>
+  <script src="js/inject.js?v=1791732726312"></script>
+  <script src="js/anim.js?v=1791732130171"></script>
+  <script src="js/subpanel.js?v=1791732084693"></script>
+  <script src="js/pages.js?v=1791734350736"></script>
+  <script src="js/main.js?v=1791732112823"></script>
+
+</body>
+</html>

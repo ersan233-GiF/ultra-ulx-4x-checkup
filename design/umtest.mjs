@@ -1,0 +1,45 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
+const t = list.find((x) => x.type === "page");
+const ws = new WebSocket(t.webSocketDebuggerUrl);
+await new Promise((res) => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errs.push((m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || "").split("\n")[0]); };
+const send = (m, p = {}) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: m, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1, buttons: type === "mouseReleased" ? 0 : 1 });
+const grab = async (n, y, h) => { const s = await send("Page.captureScreenshot", { format: "png", clip: { x: 4, y: y, width: 170, height: h, scale: 3 } }); fs.writeFileSync(path.join(DIR, "shots", n), Buffer.from(s.result.data, "base64")); };
+const probe = "JSON.stringify((function(){var g=function(s){var e=document.getElementById(s);var r=e.getBoundingClientRect();return {y:Math.round(r.y),b:Math.round(r.bottom),h:Math.round(r.height)};};return {side:g(\"ulx-sidebar\"),menu:g(\"ulx-usermenu\"),card:g(\"ulx-userpanel\")};})())";
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: "file:///" + path.join(DIR, "app/index.html").replace(/\\/g, "/") + "?_r=" + Date.now() });
+await sleep(2800);
+console.log("初始:", await ev(probe));
+console.log("在线时长初值:", await ev("document.getElementById(\"ulx-online-time\").textContent"));
+await grab("um-closed.png", 380, 130);
+
+const c = JSON.parse(await ev("JSON.stringify((function(){var r=document.getElementById(\"ulx-userpanel\").getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})())"));
+await mouse("mousePressed", c.x, c.y); await sleep(60); await mouse("mouseReleased", c.x, c.y);
+await sleep(600);
+const o = JSON.parse(await ev(probe));
+console.log("展开:", JSON.stringify(o));
+console.log("  侧栏底边 -> 菜单上沿 间距: " + (o.menu.y - o.side.b));
+console.log("  菜单底边 -> 卡片上沿 间距: " + (o.card.y - o.menu.b));
+console.log("  两个间距是否都等于 5: " + ((o.menu.y - o.side.b) === 5 && (o.card.y - o.menu.b) === 5));
+console.log("  菜单内容:", await ev("document.getElementById(\"ulx-usermenu\").innerText.replace(/\\s+/g,\" \").trim()"));
+await grab("um-open.png", 380, 130);
+
+await sleep(1600);
+console.log("在线时长(1.6s后):", await ev("document.getElementById(\"ulx-online-time\").textContent"));
+await mouse("mousePressed", 700, 300); await sleep(60); await mouse("mouseReleased", 700, 300);
+await sleep(600);
+const cl = JSON.parse(await ev(probe));
+console.log("点外部后:", JSON.stringify(cl), " 侧栏恢复:", cl.side.h === 405);
+console.log("ERRORS:", JSON.stringify(errs));
+ws.close();

@@ -1,0 +1,4 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+console.log("modules: " + JSON.stringify(await step("return {\n  bhop = type(ulx.bhop),\n  crouchjump = type(ulx.crouchjump),\n  setGagged = type(ulx.setGagged),\n  fromEngine = type(ULib.ulx_lang.fromEngine),\n  keyedTsayError = type(ULib.ulx_lang.keyedTsayError),\n  keyedConsole = type(ULib.ulx_lang.keyedConsole),\n  keyedTsayLabeled = type(ULib.ulx_lang.keyedTsayLabeled),\n  proto = tostring(ULib.ulx_lang.PROTO),\n}")));
+/* Errors printed during load would appear here. */
+console.log("import:  " + JSON.stringify(await step("local ok, e = pcall(include, \"ulx/xgui/server/sv_import.lua\")\nreturn { ok = ok, err = ok and \"none\" or tostring(e) }")));

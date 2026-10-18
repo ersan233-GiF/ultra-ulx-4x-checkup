@@ -1,0 +1,44 @@
+"user"	
+{
+	"allow"	
+	{
+		"ulx version"
+		"ulx who"
+	}
+}
+"operator"	
+{
+	"can_target"	"!%admin"
+	"allow"	
+	{
+	}
+	"inherit_from"	"user"
+}
+"superadmin"	
+{
+	"allow"	
+	{
+		"ulx banid"
+		"ulx debuginfo"
+		"ulx map"
+		"ulx resettodefaults"
+	}
+	"inherit_from"	"admin"
+}
+"admin"	
+{
+	"can_target"	"!%superadmin"
+	"allow"	
+	{
+		"ulx ban"
+		"ulx kick"
+		"ulx kickafternamechanges"
+		"ulx kickafternamechangescooldown"
+		"ulx kickafternamechangeswarning"
+		"ulx noclip"
+		"ulx physgunplayer"
+		"ulx spectate"
+		"ulx unban"
+	}
+	"inherit_from"	"operator"
+}

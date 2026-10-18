@@ -1,0 +1,3 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+/* The marker: ULXDoCfg is added by end.lua, which init.lua includes on its last include line. */
+console.log("SERVER: " + JSON.stringify(await step("local t = hook.GetTable()\nlocal endRan = false\nfor _, ev in pairs({ \"PlayerInitialSpawn\", \"Initialize\" }) do\n  if t[ev] and t[ev][\"ULXDoCfg\"] then endRan = true end\nend\nreturn {\n  endLuaRan = endRan,\n  loadCore = type(ulx.loadCore),\n  coreEntries = #ulx.CORE,\n  versionCvar = tostring(GetConVar(\"ulx_version\") and GetConVar(\"ulx_version\"):GetString()),\n  bhop = type(ulx.bhop), setGagged = type(ulx.setGagged),\n  langT = ULib.ulx_lang.T(\"cmd_kick\"),\n}")));

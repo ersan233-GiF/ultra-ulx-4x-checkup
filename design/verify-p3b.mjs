@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || "?").split("\n")[0]); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Page.reload", { ignoreCache: true }); await sleep(11000); errs.length = 0;
+const W = "(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})()";
+const q = (e) => "(function(){var w=" + W + ";return " + e + ";})()";
+console.log("点日志: " + await ev(q("(function(){var b=w.document.querySelector(\".sidebar-btn[data-module=logs]\");if(b&&!b.classList.contains(\"is-selected\"))b.click();return \"ok\";})()")));
+await sleep(1500);
+console.log("导航: " + await ev(q("[].map.call(w.document.querySelectorAll(\"#ulx-sp-body .ulx-nav-item\"),function(b){return b.textContent;}).join(\" / \")")));
+console.log("在线页挂载: " + await ev(q("(function(){var b=w.document.getElementById(\"ulx-mainpanel-body\");return b.hidden?\"hidden\":b.textContent.replace(/\\s+/g,\" \").trim().slice(0,60);})()")));
+console.log("离开日志: " + await ev(q("(function(){var b=w.document.querySelector(\".sidebar-btn[data-module=items]\");if(b&&!b.classList.contains(\"is-selected\"))b.click();return \"ok\";})()")));
+await sleep(1200);
+console.log("卸载后: " + await ev(q("JSON.stringify((function(){var b=w.document.getElementById(\"ulx-mainpanel-body\");var t=w.document.getElementById(\"ulx-mainpanel-title\");return {bodyHidden:b.hidden,titleBack:!t.hidden,pages:w.ULX_PAGES.current()};})())")));
+console.log("ERRORS: " + JSON.stringify(errs.slice(0,4)));
+ws.close();

@@ -1,0 +1,895 @@
+/* ============================================================
+ * vars.css -- structural styles.
+ *
+ * This file holds layout rules and var() references only.
+ * Every colour, size, radius, duration and font value is written into :root by inject.js.
+ *
+ * No literal value belongs here; everything goes through a CSS variable.
+ * ============================================================ */
+
+/* ===== Reset ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: transparent;
+}
+
+/* ===== Layer 1: the desktop behind everything ===== */
+#ulx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  background: var(--color-canvas-bg);
+  border: 1px solid var(--color-canvas-border);
+  border-radius: var(--radius-canvas);
+  overflow: hidden;
+  clip: rect(0, 960px, 540px, 0);
+}
+
+/* ===== Layer 2: the UI frame ===== */
+#ulx-topbar,
+#ulx-bottombar,
+#ulx-sidebar,
+#ulx-mainpanelhdr,
+#ulx-mainpanel,
+#ulx-userpanel {
+  position: absolute;
+}
+
+/* ===== Top bar ===== */
+#ulx-topbar {
+  z-index: 10;
+  background: var(--color-topbar-bg);
+  border: 1px solid var(--color-topbar-border);
+  border-radius: var(--radius-topbar);
+  overflow: hidden;
+}
+
+#ulx-topbar-title {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 68px;
+  line-height: 28px;
+  text-align: center;
+  font-size: var(--font-size-topbar-title);
+  font-weight: var(--font-weight-topbar-title);
+  color: var(--color-title);
+}
+
+/* Window controls: three 20x20 round buttons at the top right */
+#ulx-ctrl-dots {
+  /* absolute already establishes a containing block for the tooltip, so a second
+     position: relative here would be dead and overwritten on the next line. */
+  position: absolute;
+  right: 5px;
+  top: 4px;   /* The content box runs 7 to 35, so a 20px dot at 4 leaves 4 above and below */
+  display: flex;
+  gap: 5px;
+}
+/* ============================================================
+ * Window control buttons. The circle is solid filled and the glyph inside is a single
+ * colour that follows the theme, black or white.
+ *
+ *   left green go back, middle amber home, right red close
+ *
+ * The glyph uses --color-ctrl-glyph, pure white on the light theme because that is
+ * enough contrast on a saturated fill. A dark theme changes that one value.
+ * ============================================================ */
+.ctrl-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;                    /* No border: the fill already carries the colour */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter .15s ease, transform .1s ease;
+}
+/* The fill colour appears once, here */
+.ctrl-back  { background: var(--color-ctrl-back, #2da44e); }
+.ctrl-home  { background: var(--color-ctrl-home, #bf8700); }
+.ctrl-close { background: var(--color-ctrl-close, #cf222e); }
+/* Darken on hover, never lighten. The fill is saturated and the glyph is white, so
+   lightening drops that contrast to about 2.2:1 while darkening raises it above 3.5:1. */
+.ctrl-dot:hover  { filter: brightness(.92); }
+.ctrl-dot:active { transform: scale(.94); }
+/* Focus ring: not the default outline, which breaks the circle at high zoom */
+.ctrl-dot:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5)); }
+
+/* The glyph: one colour for all three buttons */
+.ctrl-dot .ctrl-ico { display: flex; align-items: center; justify-content: center; color: var(--color-ctrl-glyph, #ffffff); }
+/* ===== Bottom bar =====
+ *
+ * Each cell is absolutely positioned, fixed width and centred. Real values such as a
+ * server or map name run far longer than a label, and without ellipsis they overlap
+ * the next cell: a long server name covered the player count label.
+ * ============================================================ */
+#ulx-bottombar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ulx-bottombar {
+  background: var(--color-bottombar-bg);
+  border: 1px solid var(--color-bottombar-border);
+  border-radius: var(--radius-bottombar);
+  font-size: var(--font-size-bottombar);
+  font-weight: var(--font-weight-bottombar);
+  line-height: 28px;
+  overflow: hidden;
+}
+
+/* Every child is absolutely positioned and vertically centred */
+#ulx-bottombar > * {
+  position: absolute;
+  top: 0;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+/* ---- Status dot, left ---- */
+#ulx-status-dot {
+  left: 12px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ---- Left group text, from the drawio rect ---- */
+#btm-srv-lbl { left: 15px; width: 55px; text-align: center; }
+#btm-srv-val { left: 70px; width: 53px; text-align: center; }
+/* Divider position comes from the midpoint of the two neighbouring text rectangles,
+   not from the cell edges, which would leave one side tight and the other empty. */
+#btm-div-l1  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-ply-lbl { left: 123px; width: 47px; text-align: center; }
+#btm-ply-val { left: 170px; width: 19px; text-align: center; }
+#btm-div-l2  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#btm-map-lbl { left: 189px; width: 45px; text-align: center; }
+#btm-map-val { left: 234px; width: 70px; text-align: center; }
+#btm-div-l3  { width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- Right group text ---- */
+#ulx-btm-date { left: 816px; width: 67px; text-align: center; }
+#btm-div-r1  { width: 4px; text-align: center; color: var(--color-text-muted); }
+#ulx-btm-ping { left: 888px; width: 47px; text-align: center; }
+#btm-div-r2  { width: 4px; text-align: center; color: var(--color-text-muted); }
+
+/* ---- Status dot, right, matching the 6px on the left ---- */
+#ulx-ping-dot {
+  left: 932px; top: 12px;
+  width: 6px; height: 6px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--color-status-dot);
+}
+
+/* ===== Sidebar ===== */
+#ulx-sidebar {
+  background: var(--color-sidebar-bg);
+  border: 1px solid var(--color-sidebar-border);
+  border-radius: var(--radius-sidebar);
+  overflow: hidden;  /* The clipping box the animation relies on */
+}
+
+/* ============================================================
+ * Search box: capsule shaped, with a centred empty state.
+ *
+ * Empty: the magnifier and the word search sit centred as one group in a light grey.
+ * Filled: the group fades out, the icon moves left and the text becomes left aligned,
+ * so typing does not shift the text sideways and no icon ever disappears abruptly.
+ *
+ * The radius comes from --search-radius; 999 means a capsule.
+ * State feedback stays on an outer box-shadow and the border stays 1px.
+ * ============================================================ */
+#ulx-search {
+  position: absolute;
+  background: var(--color-search-bg);
+  border-radius: var(--search-radius, 6px);
+  display: block;
+  font-size: var(--font-size-search);
+  font-weight: var(--font-weight-search);
+  color: var(--color-search-text);
+  transition: box-shadow var(--search-dur, .15s) ease;
+}
+
+/* ---- Centred empty state group ---- */
+.ulx-search-hint {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--search-hint, #b0b0b0);
+  pointer-events: none;
+  transition: opacity .14s ease, color .14s ease;
+}
+.ulx-search-hint .uh-ico { display: flex; align-items: center; }
+.ulx-search-hint svg { display: block; }
+/* The original search box had no state feedback, so there is no hover colour here */
+#ulx-search.has-value .ulx-search-hint { opacity: 0; }
+
+/* ---- Left icon, shown only when there is content ---- */
+.ulx-search-ico {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -6px;
+  width: 12px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--search-hint, #b0b0b0);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .14s ease, color .14s ease;
+}
+.ulx-search-ico svg { display: block; }
+#ulx-search.has-value .ulx-search-ico { opacity: 1; }
+
+#ulx-search input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-search-border);
+  border-radius: var(--search-radius, 6px);
+  outline: none;
+  background: transparent;
+  text-align: left;
+  padding: 0 10px;
+  font-size: inherit;
+  font-family: inherit;
+  color: var(--search-value, #111111);
+  caret-color: var(--search-value, #111111);
+  box-sizing: border-box;
+  transition: padding-left .14s ease;
+}
+#ulx-search.has-value input { padding-left: 22px; }   /* Make room for the icon */
+#ulx-search input::placeholder { color: transparent; }  /* A custom group replaces the native placeholder */
+
+/* The original had neither state feedback nor a clear button; both were inventions and are gone */
+/* Button list container */
+#ulx-btn-list {
+  /* Position and size are written by inject.js */
+}
+
+/* Sidebar button */
+/* position:relative is load bearing: the icon and label are absolutely positioned, and
+   without it they anchor to an outer element and all seven icons stack on one point.
+   They used to line up only because anim.js left an inline transform behind, which
+   creates a containing block as a side effect. */
+.sidebar-btn {
+  position: relative;
+  background: var(--color-btn-bg);
+  border: 1px solid var(--color-btn-border);
+  border-radius: 3.75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-btn-label);
+  font-weight: var(--font-weight-btn-label);
+  color: var(--color-btn-text);
+  cursor: pointer;
+}
+
+/* ===== Main panel info bar ===== */
+#ulx-mainpanelhdr {
+  background: var(--color-mainpanelhdr-bg);
+  border: 1px solid var(--color-mainpanelhdr-border);
+  border-radius: var(--radius-mainpanelhdr);
+}
+
+/* ===== Main panel ===== */
+#ulx-mainpanel {
+  background: var(--color-mainpanel-bg);
+  border: 1px solid var(--color-mainpanel-border);
+  border-radius: var(--radius-mainpanel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#ulx-mainpanel-title {
+  font-size: var(--font-size-mainpanel-title);
+  font-weight: var(--font-weight-mainpanel-title);
+  color: var(--color-title);
+  opacity: 0;
+}
+
+#ulx-mainpanel-sub {
+  font-size: var(--font-size-mainpanel-sub);
+  font-weight: var(--font-weight-mainpanel-sub);
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  opacity: 0;
+}
+
+/* ============================================================
+ * User panel: avatar, nick and steamid.
+ *
+ * The original positioned everything absolutely, with the two labels at 49 and 52 and
+ * every value pinned at 125. Labels were 3px out of line, long names overflowed and
+ *
+ * nothing was hierarchical. It now uses flex and grid.
+ *   Outer flex: the avatar is fixed width and the text block takes flex 1.
+ *   Inner grid: two columns, label and value, sized by content so labels align left
+ *   Values align left automatically and can ellipsise.
+ *
+ * Hierarchy: the nick is darker and larger, the steamid lighter and smaller.
+ * The name and steamid labels are hidden by default because the data explains itself
+ * and the whole row width goes to content. Turn them on with userLayout.showLabels.
+ * ============================================================ */
+#ulx-userpanel {
+  background: var(--color-userpanel-bg);
+  border: 1px solid var(--color-userpanel-border);
+  border-radius: var(--radius-userpanel);
+  display: flex;
+  flex-direction: column;      /* Drawer on top, always visible handle below */
+  overflow: hidden;
+  box-sizing: border-box;
+  /* usermenu.js writes top and height: the bottom is fixed and it grows upward */
+  cursor: pointer;
+  outline: none;
+  transition: top var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              height var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              background .14s ease;
+}
+
+/* Handle: avatar plus nick. Fixed height; the card bottom does not move, so it shifts up. */
+#ulx-user-main {
+  flex: 0 0 auto;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: var(--user-avatar-gap, 7px);
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+/* Drawer: height grows from 0 to --user-expand-h, out of the card itself. */
+#ulx-user-expand {
+  flex: 0 0 auto;
+  height: 0;
+  /* The drawer holds one row of buttons, vertically centred */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+/* Steamid row: fixed label, value takes the rest, about 100px, enough for a full id */
+.ulx-ue-sid {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 16px;
+  flex: 0 0 auto;
+  line-height: 1.15;
+  font-size: var(--font-size-userpanel);
+}
+.ulx-ue-sid-lbl { flex: 0 0 auto; }
+#usr-val-2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ulx-userpanel.is-open #ulx-user-expand {
+  height: var(--user-expand-h, 52px);
+  padding: 5px;
+  opacity: 1;
+}
+
+#ulx-avatar {
+  position: relative;          /* Anchors the avatar image at inset 0; flex still lays it out */
+  overflow: hidden;            /* Clips the avatar to a circle; border-radius alone cannot clip an absolute child */
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-canvas-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-avatar-glyph, 14px);
+  line-height: 1;
+  color: var(--color-userpanel-bg);   /* The panel colour inverted, lighter than black */
+  user-select: none;
+}
+
+#ulx-user-meta {
+  flex: 1;
+  min-width: 0;              /* Required for ellipsis, or the grid refuses to shrink */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 5px;
+  row-gap: var(--user-line-gap, 2px);   /* Two handle lines: nick and online time */
+  align-content: center;
+}
+
+/* The nick spans both columns so all 106px go to it and even a long name fits.
+   The second row holds the online time label and value. */
+#usr-val-1 { grid-column: 1 / -1; }
+
+
+/* Labels: same size and colour as the original, which had no hierarchy */
+
+/* Nick: unchanged from the original */
+#usr-val-1 {
+  font-size: var(--user-name-size, 10px);
+  color: var(--color-text);
+}
+
+/* Steamid: unchanged from the original */
+#usr-val-2 {
+  font-size: var(--user-id-size, 10px);
+  color: var(--color-text);
+}
+
+/* Label free mode: hide the label column and give the row to the value */
+#ulx-userpanel#ulx-userpanel#ulx-pocket-floor {
+  position: absolute;
+  background: var(--color-canvas-bg);
+}
+
+/* (the old absolute #ulx-avatar rule is gone; see above) */
+
+/* (the old absolute label and value rules are gone; see above) */
+
+/* ===== Animation ===== */
+/* Phase 1: panels slide in from beyond the canvas edges, driven by visibility and transform */
+html.ulx-anim-init #ulx-topbar      { transform: translateY(-35px); }
+html.ulx-anim-init #ulx-bottombar   { transform: translateY(35px); }
+html.ulx-anim-init #ulx-sidebar     { transform: translateX(-171px); }
+html.ulx-anim-init #ulx-mainpanel   { transform: translateX(785px); }
+/* Phase 2: hidden with an initial transform; JS makes it visible at t2 and animates. */
+html.ulx-anim-init #ulx-mainpanelhdr { visibility: hidden; transform: translateY(-35px); }
+html.ulx-anim-init #ulx-userpanel    { visibility: hidden; transform: translateY(55px); }
+html.ulx-anim-init #ulx-search       { transform: translateY(-25px); }
+html.ulx-anim-init .sidebar-btn      { transform: translateX(-157.5px); }
+
+/* ============================================================
+ * Sidebar button: icon and centred label.
+ * Visuals only; no interaction state is defined here.
+ * Icons come from the game VPK, materials/icon16, at their native 16x16.
+ * ============================================================ */
+.sidebar-btn-ico {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -8px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  pointer-events: none;
+}
+.sidebar-btn-ico svg { display: block; }
+.sidebar-btn-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ============================================================
+ * The user card drawer that expands upward.
+ *
+ * It pushes rather than overlays:
+ *   the menu grows from the card top while the sidebar shortens, keeping 5px between them.
+ *   The sidebar therefore transitions too, but only after the startup animation, during
+ *   which html.ulx-anim-init forces transition none, or it would fight the per frame
+ *   height writes from anim.js.
+ * ============================================================ */
+#ulx-sidebar {
+  transition: height var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Transitions are disabled during the startup animation: anim.js drives it frame by
+   frame, and a transition would smooth every frame again and lag the sidebar height. */
+html.ulx-anim-init,
+html.ulx-anim-init *,
+html.ulx-anim-init *::before,
+html.ulx-anim-init *::after {
+  transition: none !important;
+}
+
+/* ---- Row one: profile on the left, settings on the right ---- */
+.ulx-ue-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+/* Equal width buttons: the labels differ in length, so halving the row reads as one group
+   rather than one large and one small button */
+.ulx-ue-row .ulx-um-btn { flex: 1 1 0; min-width: 0; }
+
+/* No border and no fill: two small boxes inside a 165px card break it up.
+   Clickability comes from a hover fill across the row. */
+.ulx-um-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text, #000);
+  font-family: inherit;
+  font-size: var(--font-size-userpanel);
+  font-weight: var(--font-weight-userpanel);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background .12s ease, border-color .12s ease;
+}
+/* The hover colour must differ from the open state fill, or hover is invisible while
+   the drawer is open */
+.ulx-um-btn:hover {
+  background: var(--color-ui-tint-strong, rgba(108,142,191,.2));
+}
+.ulx-um-btn:active { transform: scale(.97); }
+.ulx-um-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5));
+}
+.ulx-um-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  opacity: .75;
+}
+.ulx-um-ico svg { display: block; }
+
+/* ---- Row two: online time ---- */
+/* .ulx-ue-time is gone; online time moved into the three row handle grid */
+/* The time label matches the other labels, so all three rows form one column */
+.ulx-um-time-lbl {
+  font-size: var(--font-size-userpanel);
+  line-height: 1.15;
+  color: var(--color-text);
+}
+/* The value matches the values above and shares their column */
+.ulx-um-time-val {
+  font-size: var(--font-size-userpanel);
+  line-height: 1.15;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* No rule between handle and drawer: a full width line is too heavy in a 165px card */
+
+/* ---- The card itself, a clickable handle ---- */
+/* (a duplicate #ulx-userpanel was merged into the main block; it reset the top and height transition) */
+/* The card stays white. Hover uses a very light cool grey rather than the desktop blue. */
+#ulx-userpanel:hover { background: var(--color-card-hover-bg, #f2f6fd); }
+#ulx-userpanel.is-open { background: var(--color-card-open-bg, #eef4fc); }
+#ulx-userpanel:focus-visible { box-shadow: 0 0 0 2px var(--color-focus-ring, rgba(108,142,191,.5)); }
+
+/* Expand indicator: pointing up when closed, down when open */
+#ulx-user-caret {
+  position: absolute;
+  right: 6px;
+  /* Anchored 22px from the card top so it still lines up with the avatar row.
+     bottom cannot be used: the handle moves to the top when open and the arrow would follow */
+  top: 22px;   /* Centres the arrow on the avatar row; 21 sits 1px high */
+  width: 6px;
+  height: 6px;
+  border-left: 1.5px solid var(--color-text-muted, #818181);
+  border-top: 1.5px solid var(--color-text-muted, #818181);
+  transform: rotate(45deg);
+  opacity: .5;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .14s ease;
+  pointer-events: none;
+}
+#ulx-userpanel:hover #ulx-user-caret { opacity: .85; }
+#ulx-userpanel.is-open #ulx-user-caret { transform: rotate(225deg); opacity: .85; }
+
+/* ============================================================
+ * Sub panel, a real drawer.
+ *
+ * The outer clip grows in width while the inner panel slides in from the left, which
+ * reads as pulling out. Animating width alone squeezes the content every frame.
+ *
+ * Same language as the user card drawer, one edge moves: that one is pinned at the
+ * bottom and grows up, this one is pinned at the left and grows right.
+ * ============================================================ */
+#ulx-subpanel-clip {
+  transition: width var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              opacity .18s ease;
+}
+#ulx-subpanel {
+  background: var(--color-mainpanel-bg);
+  border: 1px solid var(--color-mainpanel-border);
+  border-radius: var(--radius-mainpanel);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+#ulx-mainpanel {
+  transition: left var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1),
+              width var(--user-menu-dur, .22s) cubic-bezier(.22, 1, .36, 1);
+}
+/* No title at the top: the selected sidebar button already says which page is open */
+
+/* Selected state appears only after a real click; nothing is highlighted by default */
+.sidebar-btn.is-selected {
+  background: var(--color-ui-tint-strong, rgba(108,142,191,.2));
+  border-color: var(--color-canvas-border);
+}
+/* ============================================================
+ * The three window control buttons.
+ *
+ *   left green, go back
+ *   middle amber, home
+ *   right red, close
+ *
+ * The circle is solid filled, all three glyphs share --color-ctrl-glyph, and the
+ * circle darkens on hover. The tooltip waits TIP_DELAY; keyboard focus shows it at once.
+ * ============================================================ */
+
+
+/* One tooltip shared by all three, attached to the row rather than to a button: a
+   button level tooltip changes containing block with state, which moved it 25px and
+   covered its neighbour. On the row it never moves.
+   It cannot go below either, because the top bar clips its overflow for the animation. */
+#ulx-ctrl-tip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+  padding: 3px 8px;              /* Reduced height: 2.85px of overflow cut into the top bar corner */
+  border-radius: 5px;
+  background: var(--color-tip-bg, #ffffff);
+  color: var(--color-tip-text, #000000);
+  font-size: var(--font-size-tip, 11px);
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+  z-index: 60;
+  /* No drop shadow: the top bar clips it flat, cutting about 13px of the blur.
+     A border gives an edge inside the element instead. */
+  /* A white tooltip on a white bar has no plane contrast, and a 1px 16% line measures
+     only 1.32:1. A box-shadow ring is more even than a thicker border and is not clipped. */
+  border: 1px solid var(--color-tip-border, rgba(0, 0, 0, .16));
+  box-shadow: 0 0 0 1px var(--color-tip-ring, rgba(0, 0, 0, .28));
+}
+#ulx-ctrl-tip.is-show { opacity: 1; }
+
+/* Sub panel empty state: shown when a module has no content, never a blank panel */
+#ulx-sp-body { width: 100%; height: 100%; }
+.ulx-sp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-userpanel);
+  text-align: center;
+}
+
+/* Avatar image, laid over the placeholder letter once Steam supplies it */
+/* position: relative is required, or inset 0 anchors the image to the whole card */
+#ulx-avatar .ulx-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#ulx-avatar.has-img .ulx-avatar-img { opacity: 1; }
+#ulx-ping-dot.ping-good { background: var(--color-ping-good, #2da44e); }
+#ulx-ping-dot.ping-mid  { background: var(--color-ping-mid, #bf8700); }
+#ulx-ping-dot.ping-bad  { background: var(--color-ping-bad, #cf222e); }
+
+/* ============================================================
+ * P3 pages: online and my record.
+ *
+ * Every variable is injected from config.js through inject.js; no value is written here.
+ * ============================================================ */
+#ulx-mainpanel-body {
+  position: absolute;
+  left: var(--space-page-pad);
+  right: var(--space-page-pad);
+  top: var(--page-body-top);
+  bottom: var(--space-page-pad);
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-size: var(--font-size-page-base);
+  color: var(--color-text);
+}
+
+/* ---- Page navigation inside the sub panel ---- */
+.ulx-nav-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-nav-item-y) var(--space-nav-item-x);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--font-size-page-nav);
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: var(--radius-page-nav);
+  transition: background var(--page-dur-fast) var(--anim-easing);
+}
+.ulx-nav-item:hover { background: var(--color-card-hover-bg); }
+.ulx-nav-item.is-active {
+  background: var(--color-nav-active-bg);
+  color: var(--color-nav-active-fg);
+}
+
+/* ---- Page header: label, figure and unit ---- */
+.ulx-page-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-gap4);
+  padding-bottom: var(--space-gap6);
+  border-bottom: 1px solid var(--color-page-line);
+  margin-bottom: var(--space-gap8);
+}
+.ulx-page-k { font-size: var(--font-size-page-sm); color: var(--color-text-muted); }
+.ulx-page-num { font-size: var(--font-size-page-num); font-weight: var(--font-weight-page-num); line-height: 1; }
+.ulx-page-unit { font-size: var(--font-size-page-sm); color: var(--color-text-muted); }
+.ulx-page-stale { margin-left: auto; font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-page-empty, .ulx-page-loading {
+  padding: var(--space-gap16) 0;
+  text-align: center;
+  font-size: var(--font-size-page-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- Table ---- */
+.ulx-tbl { display: flex; flex-direction: column; }
+.ulx-tbl-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr .7fr .7fr .7fr;
+  gap: var(--space-gap4);
+  padding: var(--space-gap4) 0;
+  border-bottom: 1px solid var(--color-page-line-soft);
+}
+.ulx-tbl-row.is-head {
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+  border-bottom-color: var(--color-page-line);
+}
+.ulx-tbl-c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ulx-tbl-c.is-name { color: var(--color-text); }
+.ulx-tbl-c.is-time { color: var(--color-text-muted); }
+
+/* ---- My record: figure cards ---- */
+.ulx-cards {
+  display: grid;
+  /* Five cards. Four columns would leave a second row of one and three empty cells. */
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-gap8);
+  margin-bottom: var(--space-gap10);
+}
+.ulx-card {
+  padding: var(--space-gap8);
+  border: 1px solid var(--color-page-line);
+  border-radius: var(--radius-page-card);
+  background: var(--color-page-card-bg);
+}
+.ulx-card-k { display: block; font-size: var(--font-size-page-xs); color: var(--color-text-muted); margin-bottom: var(--space-gap2); }
+.ulx-card-v { display: flex; align-items: baseline; gap: var(--space-gap2); }
+.ulx-card-num { font-size: var(--font-size-page-cardnum); font-weight: var(--font-weight-page-cardnum); line-height: 1.1; }
+.ulx-card-unit { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+
+.ulx-sec-title {
+  margin: var(--space-gap10) 0 var(--space-gap4);
+  font-size: var(--font-size-page-sec);
+  font-weight: var(--font-weight-page-sec);
+  color: var(--color-text-muted);
+}
+.ulx-meta { display: flex; gap: var(--space-gap16); }
+.ulx-meta-row { display: flex; gap: var(--space-gap4); align-items: baseline; }
+.ulx-meta-k { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-meta-v { font-size: var(--font-size-page-base); }
+
+/* P3 additions: list container, truncation note and a three column table */
+.ulx-tbl-wrap { display: block; }
+.ulx-tbl.is-3col .ulx-tbl-row { grid-template-columns: 1.2fr 1fr 1.4fr; }
+.ulx-tbl-more {
+  padding: var(--space-gap8) 0;
+  text-align: center;
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+}
+
+/* P4 timeline: filter bar and a four column table */
+.ulx-tl-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gap10);
+  padding-bottom: var(--space-gap6);
+  border-bottom: 1px solid var(--color-page-line);
+}
+.ulx-tl-f { display: flex; align-items: center; gap: var(--space-gap4); }
+.ulx-tl-fk { font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-tl-sel {
+  font-family: inherit;
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text);
+  background: var(--color-page-card-bg);
+  border: 1px solid var(--color-page-line);
+  border-radius: var(--radius-page-nav);
+  padding: 1px var(--space-gap4);
+  max-width: 120px;
+}
+.ulx-tl-count {
+  padding: var(--space-gap6) 0 var(--space-gap2);
+  font-size: var(--font-size-page-xs);
+  color: var(--color-text-muted);
+}
+.ulx-tbl.is-tl .ulx-tbl-row { grid-template-columns: .8fr 1fr 1fr 2.2fr; }
+.ulx-tbl-c.is-evt { color: var(--color-text-muted); }
+.ulx-tl-brief {
+  font-style: normal;
+  margin-left: var(--space-gap4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-page-xs);
+}
+
+/* P4 curve: inline SVG, no chart library */
+.ulx-cv-box { padding-top: var(--space-gap8); }
+.ulx-cv { display: block; width: 100%; height: auto; }
+.ulx-cv-grid { stroke: var(--color-page-line-soft); stroke-width: 1; }
+.ulx-cv-tick {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-page-xs);
+  font-family: inherit;
+}
+.ulx-cv-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ulx-cv-line.is-peak { stroke: var(--color-canvas-border); }
+.ulx-cv-line.is-avg { stroke: var(--color-text-muted); stroke-width: 1.5; }
+.ulx-cv-legend { display: flex; gap: var(--space-gap16); padding-top: var(--space-gap6); }
+.ulx-cv-lg { display: flex; align-items: center; gap: var(--space-gap4); font-size: var(--font-size-page-xs); color: var(--color-text-muted); }
+.ulx-cv-dot { display: inline-block; width: 10px; height: 2px; border-radius: 1px; }
+.ulx-cv-dot.is-peak { background: var(--color-canvas-border); }
+.ulx-cv-dot.is-avg { background: var(--color-text-muted); }
+
+/* P4 player detail: session bar chart, hand built SVG */
+.ulx-pd-bars { display: block; width: 100%; height: auto; margin-top: var(--space-gap4); }
+.ulx-pd-bar { fill: var(--color-canvas-border); opacity: .75; }
+.ulx-pd-bar:hover { opacity: 1; }
+.ulx-pd-body { padding-top: var(--space-gap4); }
+
+/* A one point path holds only a moveto and strokes nothing, so draw a marker */
+.ulx-cv-pt.is-peak { fill: var(--color-canvas-border); stroke: none; }
+.ulx-cv-pt.is-avg { fill: var(--color-text-muted); stroke: none; }
+/* Player detail event table: three columns */
+.ulx-tbl.is-pd .ulx-tbl-row { grid-template-columns: .8fr 1fr 2.2fr; }

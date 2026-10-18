@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || "?").split("\n")[0]); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const evp = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.result && r.result.exceptionDetails) return "抛错:" + String((r.result.exceptionDetails.exception||{}).description||"").split("\n")[0];
+  return r.result.result.value; };
+const grab = async (n, x, y, w, h, k) => { const s = await send("Page.captureScreenshot", { format: "png", clip: { x, y, width: w, height: h, scale: k } }); fs.writeFileSync(path.join(DIR, "shots", n), Buffer.from(s.result.data, "base64")); };
+await send("Page.enable"); await send("Runtime.enable");
+await send("Page.reload", { ignoreCache: true });
+await sleep(11000);
+errs.length = 0;
+const w = "(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})()";
+console.log("ULX_PAGES 在: " + await evp("(function(){var W=" + w + ";return !!(W && W.ULX_PAGES);})()"));
+console.log("侧栏按钮: " + await evp("(function(){var W=" + w + ";return Array.from(W.document.querySelectorAll(\"#ulx-btn-list .sidebar-btn\")).map(function(b){return b.getAttribute(\"data-module\");}).join(\",\");})()"));
+/* 点「日志」 */
+console.log("点日志: " + await evp("(function(){var W=" + w + ";var b=W.document.querySelector(\"#ulx-btn-list .sidebar-btn[data-module=logs]\");if(!b)return \"找不到日志按钮\";b.click();return \"ok\";})()"));
+await sleep(1200);
+console.log("导航项: " + await evp("(function(){var W=" + w + ";return Array.from(W.document.querySelectorAll(\"#ulx-sp-body .ulx-nav-item\")).map(function(b){return b.textContent+\":\"+b.getAttribute(\"data-page\");}).join(\" | \");})()"));
+console.log("主面板标题已藏: " + await evp("(function(){var W=" + w + ";return W.document.getElementById(\"ulx-mainpanel-title\").hidden;})()"));
+console.log("在线页内容: " + await evp("(function(){var W=" + w + ";var b=W.document.getElementById(\"ulx-mainpanel-body\");return b.hidden?\"hidden\":b.textContent.replace(/\\s+/g,\" \").trim().slice(0,150);})()"));
+const box = JSON.parse(await evp("JSON.stringify((function(){var f=document.getElementById(\"frame\");var r=f.getBoundingClientRect();return {x:r.x,y:r.y};})())"));
+await grab("p3-online.png", Math.round(box.x) + 176, Math.round(box.y) + 74, 782, 427, 1);
+/* 切到「我的记录」 */
+console.log("点我的记录: " + await evp("(function(){var W=" + w + ";var b=W.document.querySelector(\"#ulx-sp-body .ulx-nav-item[data-page=me]\");b.click();return \"ok\";})()"));
+await sleep(1500);
+console.log("我的记录内容: " + await evp("(function(){var W=" + w + ";return W.document.getElementById(\"ulx-mainpanel-body\").textContent.replace(/\\s+/g,\" \").trim().slice(0,200);})()"));
+await grab("p3-me.png", Math.round(box.x) + 176, Math.round(box.y) + 74, 782, 427, 1);
+console.log("ERRORS: " + JSON.stringify(errs.slice(0, 5)));
+ws.close();

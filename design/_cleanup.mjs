@@ -1,0 +1,4 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+console.log("cleanup: " + JSON.stringify(await step("local removed = {}\nfor _, name in ipairs({ \"CJPROBE\", \"TICKPROBE\" }) do\n  if (hook.GetTable()[\"SetupMove\"] or {})[name] then hook.Remove(\"SetupMove\", name) removed[#removed+1] = name end\nend\n_G.__cjProbe = nil\n_G.__tickProbe = nil\nlocal left = {}\nfor k in pairs(hook.GetTable()[\"SetupMove\"] or {}) do left[#left+1] = tostring(k) end\ntable.sort(left)\nreturn { removed = table.concat(removed, \",\"), remaining = table.concat(left, \", \") }")));
+/* Confirm the shipped modules are untouched and still loaded. */
+console.log("modules: " + JSON.stringify(await step("return {\n  bhop = type(ulx.bhop),\n  crouchjump = type(ulx.crouchjump),\n  setGagged = type(ulx.setGagged),\n  fromEngine = type(ULib.ulx_lang.fromEngine),\n}")));

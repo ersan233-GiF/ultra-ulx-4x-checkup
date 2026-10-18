@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ultra ULX</title>
+  <link rel="stylesheet" href="css/vars.css">
+</head>
+<body>
+
+  <!-- ==========================================================
+  Layer 1 — 底层桌布 (960×540, #dae8fc)
+  ========================================================== -->
+  <div id="ulx-canvas">
+
+    <div id="ulx-mainpanelhdr"></div>
+    <div id="ulx-userpanel">
+      <div id="ulx-avatar">?</div>
+      <span id="usr-lbl-1">玩家名称: </span>
+      <span id="usr-val-1">null</span>
+      <span id="usr-lbl-2">steamID: </span>
+      <span id="usr-val-2">null</span>
+    </div>
+
+    <!-- 口袋底板: 底部栏下沿覆盖层, 与底栏组成"钱包"口袋, 遮挡用户面板下半截 -->
+    <div id="ulx-pocket-floor"></div>
+
+    <div id="ulx-topbar">
+      <div id="ulx-topbar-title">Ultra Ulx</div>
+      <div id="ulx-ctrl-dots">
+        <div class="ctrl-dot ctrl-min" title="最小化"><div class="ctrl-min-inner"></div></div>
+        <div class="ctrl-dot ctrl-max" title="最大化"><div class="ctrl-max-inner"></div></div>
+        <div class="ctrl-dot ctrl-close" title="关闭"><div class="ctrl-close-x"></div></div>
+      </div>
+    </div>
+
+    <div id="ulx-bottombar">
+      <span id="ulx-status-dot"></span>
+      <span id="btm-srv-lbl">当前服务器:</span>
+      <span id="btm-srv-val">null</span>
+      <span class="btm-divider" id="btm-div-l1">|</span>
+      <span id="btm-ply-lbl">玩家数量:</span>
+      <span id="btm-ply-val">null</span>
+      <span class="btm-divider" id="btm-div-l2">|</span>
+      <span id="btm-map-lbl">当前地图:</span>
+      <span id="btm-map-val">null</span>
+      <span class="btm-divider" id="btm-div-l3">|</span>
+      <span class="btm-divider" id="btm-div-r1">|</span>
+      <span id="ulx-btm-date">-</span>
+      <span class="btm-divider" id="btm-div-r2">|</span>
+      <span id="ulx-btm-ping">null/ms</span>
+      <span id="ulx-ping-dot"></span>
+    </div>
+
+    <div id="ulx-sidebar">
+      <div id="ulx-search">
+        <input type="text" placeholder="搜索">
+      </div>
+      <div id="ulx-btn-list"></div>
+    </div>
+
+    <div id="ulx-mainpanel">
+      <div id="ulx-mainpanel-title">ultra ulx</div>
+      <div id="ulx-mainpanel-sub">感谢您的使用</div>
+    </div>
+
+  </div><!-- /#ulx-canvas -->
+
+  <!-- ==========================================================
+  JS 加载顺序：
+    1. config.js  — 全局参数定义
+    2. inject.js  — 注入 CSS 变量 + DOM 坐标
+    3. anim.js    — 动画引擎
+    4. main.js    — 启动控制器
+  ========================================================== -->
+  <script src="js/config.js"></script>
+  <script src="js/inject.js"></script>
+  <script src="js/anim.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

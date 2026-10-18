@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const errs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; errs.push(((d.exception && d.exception.description) || d.text || "?").split("\n")[0]); } };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => { const r = await send("Runtime.evaluate", { returnByValue: true, expression: e });
+  if (r.result && r.result.exceptionDetails) return "抛错:" + String((r.result.exceptionDetails.exception||{}).description||"").split("\n")[0];
+  return r.result.result.value; };
+await send("Page.enable"); await send("Runtime.enable");
+await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();var b=w.document.querySelector(\".sidebar-btn[data-module=logs]\");if(b&&!b.classList.contains(\"is-selected\"))b.click();return 1;})()"); await sleep(900);
+await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();var b=w.document.querySelector(\"#ulx-sp-body .ulx-nav-item[data-page=player]\");if(b)b.click();return 1;})()"); await sleep(3500);
+console.log("页面: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return w.ULX_PAGES ? w.ULX_PAGES.current() : \"no ULX_PAGES\";})()"));
+console.log("body 文本: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();var b=w.document.getElementById(\"ulx-mainpanel-body\");return String(b.textContent).replace(/\\s+/g,\" \").trim().slice(0,120);})()"));
+console.log("tbody kids: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return w.document.getElementById(\"ulx-mainpanel-body\").childElementCount;})()"));
+console.log("选择器: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();var s=w.document.querySelector(\"#ulx-mainpanel-body .ulx-tl-sel\");return s ? s.options.length + \" 项, 选中=\" + s.value : \"没有\";})()"));
+console.log("直接打端点: " + await ev("fetch(\"/__stats?kind=player&sid=76561198866528219\").then(function(r){return r.text();}).then(function(t){return t.slice(0,80);})"));
+console.log("ERRORS: " + JSON.stringify(errs.slice(0,6)));
+ws.close();

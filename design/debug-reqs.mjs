@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9334/json/list")).json();
+const tab = list.find(x => x.type === "page" && x.url.includes("preview"));
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const reqs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Network.requestWillBeSent" && /__stats/.test(m.params.request.url)) reqs.push(m.params.request.url.replace(/^.*18877/, "")); };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => (await send("Runtime.evaluate", { returnByValue: true, expression: e })).result.result.value;
+await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
+await send("Page.reload", { ignoreCache: true }); await sleep(11000); reqs.length = 0;
+await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return (function(){var b=w.document.querySelector(\".sidebar-btn[data-module=logs]\");if(b&&!b.classList.contains(\"is-selected\"))b.click();return 1;})();})()"); await sleep(900);
+reqs.length = 0;
+await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return (function(){var b=w.document.querySelector(\"#ulx-sp-body .ulx-nav-item[data-page=player]\");if(b)b.click();return 1;})();})()"); await sleep(4000);
+console.log("玩家详情发出的请求: " + JSON.stringify(reqs));
+console.log("body: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return (function(){return String(w.document.getElementById(\"ulx-mainpanel-body\").textContent).replace(/\\s+/g,\" \").trim().slice(0,90);})();})()"));
+console.log("ULX_PAGES.current: " + await ev("(function(){var w=(function(){try{return document.getElementById(\"frame\").contentWindow;}catch(e){return null;}})();return (function(){return String(w.ULX_PAGES && w.ULX_PAGES.current());})();})()"));
+ws.close();

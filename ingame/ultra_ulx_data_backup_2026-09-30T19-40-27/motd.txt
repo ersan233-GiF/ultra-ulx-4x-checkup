@@ -1,0 +1,95 @@
+; These settings describe the default configuration and text to be shown on the MOTD. This only applies if ulx showMotd is set to 1.
+; All style configuration is set, and the values must be valid CSS.
+; Under info, you may have as many sections as you like. Valid types include "text", "ordered_list", "list".
+; Special type "mods" will automatically list workshop and regular addons in an unordered list.
+; Special type "admins" will automatically list all users within the groups specified in contents.
+; For an example of all of these items, please see the default file generated in ulx\lua\data.lua
+"info"
+{
+	"description" "欢迎来到我们的服务器，祝您玩得愉快！"
+	{
+		"title" "关于此服务器"
+		"type" "text"
+		"contents"
+		{
+			"此服务器正在运行 ULX 管理插件。"
+			"要编辑此默认 MOTD，请打开 XGUI->设置->服务器->ULX MOTD，或编辑 data\ultra_ulx\motd.txt。"
+		}
+	}
+	{
+		"title" "规则"
+		"type" "ordered_list"
+		"contents"
+		{
+			"请勿破坏其他玩家的物品。他们需要帮助时会主动询问！"
+			"请勿刷屏。"
+			"祝大家玩得开心！"
+		}
+	}
+	{
+		"title" "举报违规行为"
+		"type" "list"
+		"contents"
+		{
+			"联系服务器上的在线管理员并告知情况。"
+			"在聊天消息前使用 @ 符号可发送给管理员。"
+			"如果暂无管理员在线，请记下违规玩家名称和当前时间，待管理员上线后尽快告知。"
+		}
+	}
+	{
+		"title" "已安装的插件"
+		"type" "mods"
+	}
+	{
+		"title" "我们的管理员"
+		"type" "admins"
+		"contents"
+		{
+			"superadmin"
+			"admin"
+		}
+	}
+}
+"style"
+{
+	"borders"
+	{
+		"border_color" "#000000"
+		"border_thickness" "2px"
+	}
+	"colors"
+	{
+		"background_color" "#dddddd"
+		"header_color" "#82a0c8"
+		"header_text_color" "#ffffff"
+		"section_text_color" "#000000"
+		"text_color" "#000000"
+	}
+	"fonts"
+	{
+		"server_name"
+		{
+			"family" "Impact"
+			"size" "32px"
+			"weight" "normal"
+		}
+		"subtitle"
+		{
+			"family" "Impact"
+			"size" "20px"
+			"weight" "normal"
+		}
+		"section_title"
+		{
+			"family" "Impact"
+			"size" "26px"
+			"weight" "normal"
+		}
+		"regular"
+		{
+			"family" "Tahoma"
+			"size" "12px"
+			"weight" "normal"
+		}
+	}
+}

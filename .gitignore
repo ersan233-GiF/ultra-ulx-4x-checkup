@@ -1,0 +1,13 @@
+node_modules/
+.gradle/
+build/
+dist/
+out/
+logs/
+*.apk
+*.aab
+*.so
+*.p12
+*.jks
+keystore.properties
+wifi-profiles/

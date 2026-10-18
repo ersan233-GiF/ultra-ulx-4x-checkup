@@ -1,0 +1,3 @@
+import { step } from 'file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/game.mjs';
+console.log("per language:");
+console.log(JSON.stringify(await step("local L = ULib.ulx_lang\nlocal out = {}\nfor _, lang in ipairs({ \"zh-cn\", \"en\", \"ru\", \"lzh\" }) do\n  L.load(lang)\n  local c = 0 for _ in pairs(L.data) do c = c + 1 end\n  out[lang] = c .. \" | \" .. L.T(\"cmd_kick\") .. \" | \" .. L.T(\"cat_fun\") .. \" | \" .. L.T(\"tab_commands\")\nend\nL.load(\"zh-cn\")\nreturn out"), null, 1).slice(0, 900));

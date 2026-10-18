@@ -1,0 +1,31 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
+const tab = list.find(x => x.type === "page");
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(res => { ws.onopen = res; });
+let id = 0; const pend = new Map(); const logs = [];
+ws.onmessage = (e) => { const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") { const d = m.params.exceptionDetails; (globalThis.__e = globalThis.__e || []).push(((d.exception && d.exception.description) || d.text || "?").split("\n").slice(0,2).join(" | ")); }
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") logs.push((m.params.args||[]).map(a=>a.value||a.description||"").join(" ")); };
+const send = (me, p = {}) => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: me, params: p })); });
+const ev = async (e) => { const r = await send("Runtime.evaluate", { returnByValue: true, expression: e }); if (r.result && r.result.exceptionDetails) return "抛错: " + ((r.result.exceptionDetails.exception||{}).description||"").split("\n")[0]; return r.result.result.value; };
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: "file:///" + path.join(DIR, "app/index.html").replace(/\\/g, "/") + "?_d=" + Date.now() });
+await sleep(3500);
+console.log("typeof ULX_SUBPANEL : " + await ev("typeof ULX_SUBPANEL"));
+console.log("typeof ULX_INJECT.activate : " + await ev("typeof (ULX_INJECT && ULX_INJECT.activate)"));
+console.log("#ulx-subpanel 存在 : " + await ev("!!document.getElementById(\"ulx-subpanel\")"));
+console.log("侧栏按钮数 : " + await ev("document.querySelectorAll(\".sidebar-btn\").length"));
+console.log("ULX_CONFIG 按钮数 : " + await ev("(ULX_CONFIG.font && ULX_CONFIG.font.sidebarBtns) ? ULX_CONFIG.font.sidebarBtns.count : (ULX_CONFIG.sidebarBtns ? ULX_CONFIG.sidebarBtns.count : \"取不到\")"));
+console.log("layout.subPanel : " + await ev("JSON.stringify(ULX_CONFIG.layout.subPanel || null)"));
+console.log("按钮 labels : " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".sidebar-btn-label\"),function(e){return e.textContent}))"));
+console.log("按钮 data-module : " + await ev("JSON.stringify([].map.call(document.querySelectorAll(\".sidebar-btn\"),function(e){return e.getAttribute(\"data-module\")}))"));
+console.log("subpanel aria-hidden : " + await ev("(function(){var e=document.getElementById(\"ulx-subpanel\");return e?e.getAttribute(\"aria-hidden\"):\"元素不存在\";})()"));
+console.log("捕获的错误 : " + JSON.stringify(globalThis.__e || []));
+console.log("console.error : " + JSON.stringify(logs.slice(0,5)));
+ws.close();

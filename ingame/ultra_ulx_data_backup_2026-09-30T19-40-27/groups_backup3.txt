@@ -1,0 +1,29 @@
+"user"	
+{
+	"allow"	
+	{
+	}
+}
+"operator"	
+{
+	"can_target"	"!%admin"
+	"allow"	
+	{
+	}
+	"inherit_from"	"user"
+}
+"superadmin"	
+{
+	"allow"	
+	{
+	}
+	"inherit_from"	"admin"
+}
+"admin"	
+{
+	"can_target"	"!%superadmin"
+	"allow"	
+	{
+	}
+	"inherit_from"	"operator"
+}

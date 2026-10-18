@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+body{background:#0d1117;color:#c9d1d9;font:13px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0;padding:22px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.nm{font-size:15px;font-weight:600;color:#79c0ff;margin-bottom:9px}
+.crop{border:1px solid #30363d;border-radius:6px;overflow:hidden;background:#161b22}
+.crop img{display:block;width:100%;image-rendering:pixelated}
+.note{font-size:12px;color:#8b949e;margin-top:9px}
+.note b{color:#f0883e}
+</style></head><body>
+<div style="font-size:16px;font-weight:600;margin-bottom:6px">用户卡取值宽度 —— 三个方案（灌真实数据：SomePlayerName / STEAM_0:1:12345678）</div>
+<div style="font-size:12px;color:#8b949e;margin-bottom:16px">165 卡片 = 10 内边距 + 40 头像 + 7 间距 + 106 文字区。标签列 + 间距吃掉 47，剩给值的只有 59px</div>
+<div class="row"><div class="col" style="width:520px"><div class="nm">现状：保留完整标签</div><div class="crop"><img src="file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/shots/opt-fit-now.png"></div><div class="note">值列 59px<br><b>玩家名 85px ✗<br>steamID 102px ✗</b></div></div><div class="col" style="width:520px"><div class="nm">B：标签缩成「名 / ID / 时长」</div><div class="crop"><img src="file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/shots/opt-fit-B.png"></div><div class="note">值列 81px<br><b>玩家名 85px ✗<br>steamID 102px ✗</b><br>还是差一点</div></div><div class="col" style="width:520px"><div class="nm">A：三个标签全部隐藏</div><div class="crop"><img src="file:///D:/程序/harness远程/ultra-ulx-4x-体检/design/shots/opt-fit-A.png"></div><div class="note">值列 106px<br><b>玩家名 85px ✓<br>steamID 102px ✓</b><br>全部完整</div></div></div>
+</body></html>
